@@ -1,0 +1,619 @@
+/* ===== Capa premium (docs/PLAN-PREMIUM-FDS.md, 28/11/2026) =====
+   Pablo, 28/11: «que se vea como una app exclusiva, lujosa y muy cara». Se mantiene su guía de estilo (turquesa, fondo gris claro,
+   letra del sistema); cambia la forma de preguntar y el acabado. Todo cuelga de la clase .pm del <html>: sin ella, la app se ve como
+   antes. Los controles de siempre siguen en la página (web/premium.js solo los reviste). */
+
+.pm {
+  --pm-curva: cubic-bezier(.22, 1, .36, 1);
+  --pm-muelle: cubic-bezier(.34, 1.56, .64, 1);
+  --pm-linea: rgba(16, 24, 40, .07);
+  --pm-sombra-1: 0 1px 1px rgba(16, 24, 40, .03), 0 2px 6px -1px rgba(16, 24, 40, .06), 0 0 0 1px rgba(16, 24, 40, .035);
+  --pm-sombra-2: 0 2px 4px rgba(16, 24, 40, .04), 0 14px 30px -10px rgba(16, 24, 40, .2), 0 0 0 1px rgba(16, 24, 40, .03);
+  --pm-anillo: #0B8279;
+  --pm-brillo: rgba(16, 172, 160, .11);
+  --pm-cta-abajo: #08675F;
+  --pm-icono-fondo: #EEF7F6;
+}
+@media (prefers-color-scheme: dark) {
+  .pm {
+    --pm-linea: rgba(255, 255, 255, .07);
+    --pm-sombra-1: 0 1px 2px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .055);
+    --pm-sombra-2: 0 16px 34px -12px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .08);
+    --pm-anillo: #2FC4B7;
+    --pm-brillo: rgba(47, 196, 183, .10);
+    --pm-icono-fondo: #1D2B2C;
+  }
+}
+
+/* ---------- Fondo y carga sin saltos ---------- */
+.pm body { background-image: radial-gradient(130% 52% at 50% -8%, var(--pm-brillo), transparent 64%); background-repeat: no-repeat; }
+/* El cuestionario aparece de una vez, ya revestido (premium.js añade .pm-listo). Si el script no llegara, se enseña igual a los 2,5 s. */
+.pm .env { transition: opacity .35s var(--pm-curva); overflow-x: clip; }
+.pm:not(.pm-listo) .env { opacity: 0; animation: pm-revela 0s 2.5s forwards; }
+@keyframes pm-revela { to { opacity: 1; } }
+.pm .progreso:empty { min-height: 6px; }
+.pm .paso-nombre:empty { min-height: 1.25rem; }
+
+/* ---------- Cabecera del cuestionario: marca pequeña arriba; el título grande es el de cada paso ---------- */
+.pm body:not(.vista-resultado) header.top { padding-top: calc(1.2rem + env(safe-area-inset-top)); }
+.pm body:not(.vista-resultado) header.top h1 {
+  display: flex; align-items: center; gap: .65rem; margin: 0 0 .55rem; min-height: 32px; /* lo que medía la marca cuadrada de antes (#383) */
+  font-size: 1.0625rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em;
+}
+.pm details.ejemplos-caja { margin-top: .9rem; }
+.pm details.ejemplos-caja > summary {
+  display: inline-flex; align-items: center; gap: .45rem; width: auto; min-height: 38px; padding: 0 .95rem 0 .8rem;
+  border-radius: 999px; background: var(--tarjeta); box-shadow: var(--pm-sombra-1); list-style: none; color: var(--texto);
+}
+.pm details.ejemplos-caja > summary::-webkit-details-marker { display: none; }
+.pm details.ejemplos-caja > summary::before {
+  content: ""; width: 16px; height: 16px; background: var(--acento-fuerte);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pm details.ejemplos-caja[open] > summary { box-shadow: 0 0 0 2px var(--pm-anillo), var(--pm-sombra-1); }
+.pm details.ejemplos-caja .ejemplos { margin-top: .7rem; }
+
+/* ---------- Progreso: cuatro tramos que se llenan con suavidad; antetítulo del paso ---------- */
+.pm .progreso { display: flex; gap: 6px; margin: 1.15rem 0 .75rem; }
+.pm .progreso .punto { position: relative; flex: 1; height: 6px; border-radius: 999px; background: var(--pista); overflow: hidden; }
+.pm .progreso .punto.hecho, .pm .progreso .punto.actual { background: var(--pista); }
+.pm .progreso .punto::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; transform: scaleX(0); transform-origin: left center;
+  background: linear-gradient(90deg, var(--acento) 0%, var(--acento-cta) 100%);
+}
+.pm .progreso .punto.hecho::after { transform: none; }
+.pm .progreso .punto.actual::after { transform: scaleX(var(--f, 1)); animation: pm-llena .75s var(--pm-curva) both; transition: transform .45s var(--pm-curva); }
+@keyframes pm-llena { from { transform: scaleX(0); } }
+.pm .paso-nombre { margin: 0 0 .5rem; font-size: .875rem; line-height: 1.3; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--acento-fuerte); }
+
+/* ---------- Cada paso: sin caja alrededor; un título grande y cada pregunta como pieza propia ---------- */
+.pm .paso > .tarjeta { background: transparent; box-shadow: none; border: 0; border-radius: 0; padding: 0; margin: 0 0 2.3rem; }
+.pm .paso > .tarjeta > h2 {
+  margin: 0 0 1.5rem; font-size: 1.875rem; line-height: 1.1; font-weight: 750; letter-spacing: -0.03em; text-wrap: balance;
+}
+.pm .paso[data-paso="4"] > .tarjeta ~ .tarjeta > h2 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 1rem; }
+.pm .paso .tarjeta h3 { margin-top: 1.5rem; }
+.pm #entrada-paso4 { font-size: .95rem; line-height: 1.5; margin-bottom: 1.6rem !important; }
+.pm .paso .campo { margin-bottom: 1.6rem; }
+.pm .paso .campo > label, .pm .paso legend, .pm .paso .dp-pregunta {
+  display: block; margin: 0 0 .6rem; font-size: .9375rem; line-height: 1.35; font-weight: 600; letter-spacing: -0.005em; color: var(--texto);
+}
+.pm .paso .dp-pregunta strong { font-weight: 600; }
+.pm #form-cuestionario:is([data-pant="1.2"], [data-pant="2.1"], [data-pant="2.3"]) .paso.activo .campo > label {
+  font-size: 1.75rem; line-height: 1.12; font-weight: 750; letter-spacing: -0.03em; margin-bottom: 1.25rem; text-wrap: balance;
+} /* B: la pregunta única de la pantalla es el título */
+.pm #form-cuestionario[data-pant="2.1"] .paso.activo > .tarjeta > h2, .pm #form-cuestionario[data-pant="3.1"] .paso.activo > .tarjeta > h2 { display: none; }
+.pm .paso small.ayuda { margin-top: .1rem; line-height: 1.45; }
+.pm .paso .fila2 { gap: .75rem; }
+.pm .paso details.plegable > summary { min-height: 40px; font-size: .9rem !important; color: var(--acento-fuerte); }
+
+/* Campos de texto, fecha y hora: blancos y en relieve sobre el gris (antes eran grises dentro de una tarjeta blanca). */
+.pm .paso :is(input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="search"], input:not([type]), select, textarea):not(.pm-nativo) {
+  min-height: 52px; border-radius: 16px; background-color: var(--tarjeta); box-shadow: var(--pm-sombra-1);
+}
+.pm .paso :is(input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="search"], input:not([type]), select, textarea):not(.pm-nativo):focus {
+  background-color: var(--tarjeta); box-shadow: 0 0 0 2px var(--pm-anillo), var(--pm-sombra-2);
+}
+
+/* El desplegable convertido en tarjetas sigue en la página (lo lee la app), oculto a la vista. */
+.pm select.pm-nativo {
+  position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px !important;
+  padding: 0 !important; border: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; opacity: 0 !important;
+  pointer-events: none !important; white-space: nowrap !important; box-shadow: none !important;
+}
+.pm .pm-haptico { position: fixed; left: -200px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* ---------- Tarjetas de opción ---------- */
+.pm .pm-opciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.pm .pm-opciones[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pm .pm-op {
+  position: relative; display: flex; align-items: center; gap: .9rem; width: 100%; min-height: 62px; margin: 0; padding: .8rem 1rem;
+  border: 0; border-radius: 18px; background: var(--tarjeta); color: var(--texto); box-shadow: var(--pm-sombra-1);
+  font: inherit; font-size: 1rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; text-align: left;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: box-shadow .22s var(--pm-curva), background-color .22s var(--pm-curva), transform .14s var(--pm-curva);
+}
+.pm .pm-op:active:not(:disabled) { transform: scale(.975); }
+.pm .pm-op:disabled { opacity: .45; }
+.pm .pm-ico {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px;
+  background: var(--pm-icono-fondo); color: var(--acento-fuerte); transition: background-color .25s var(--pm-curva), color .25s var(--pm-curva), transform .35s var(--pm-muelle);
+}
+.pm .pm-svg { width: 22px; height: 22px; }
+.pm .pm-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.pm .pm-desc { font-size: .875rem; line-height: 1.35; font-weight: 450; letter-spacing: 0; color: var(--gris); }
+.pm .pm-marca {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gris-claro);
+  transition: box-shadow .2s var(--pm-curva), background-color .2s var(--pm-curva);
+}
+.pm .pm-op[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--pm-anillo), var(--pm-sombra-2); }
+.pm .pm-op[aria-checked="true"] .pm-ico { background: var(--acento-cta); color: #fff; transform: scale(1.04); }
+.pm .pm-op[aria-checked="true"] .pm-marca {
+  box-shadow: none; background: var(--acento-cta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 15px no-repeat;
+  animation: pm-pop .4s var(--pm-muelle);
+}
+@keyframes pm-pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+.pm .pm-op:focus-visible { outline: 2px solid var(--acento-fuerte); outline-offset: 3px; }
+/* Dos por fila (sexo): icono arriba, nombre abajo, marca en la esquina. */
+.pm .pm-opciones[data-cols="2"] .pm-op { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 112px; padding: 1rem; }
+.pm .pm-opciones[data-cols="2"] .pm-marca { position: absolute; top: 14px; right: 14px; }
+/* Píldoras (preguntas cortas: pasos al día, sí/no…). */
+.pm .pm-opciones.pm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pm .pm-chips .pm-op { width: auto; min-height: 44px; padding: .6rem 1.05rem; border-radius: 999px; font-size: .9375rem; font-weight: 600; }
+.pm .pm-chips .pm-op[aria-checked="true"] { background: var(--acento-cta); color: #fff; box-shadow: 0 6px 16px -8px rgba(11, 130, 121, .8); }
+.pm .pm-chips .pm-op[aria-checked="true"] .pm-desc { color: rgba(255, 255, 255, .9); }
+.pm .pm-opciones.pm-invalido .pm-op { box-shadow: inset 0 0 0 1.5px var(--peligro), var(--pm-sombra-1); }
+
+/* ---------- Interruptores (los sí/no) y filas agrupadas (listas de salud y alergias), como en los ajustes del iPhone ---------- */
+.pm .paso label.check, .pm #consentimiento label.check {
+  display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 1rem;
+  margin: 0; padding: .85rem 1rem; min-height: 56px; background: var(--tarjeta); border-radius: 0;
+  font-size: 1rem; line-height: 1.35; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pm .paso label.check { border-radius: 16px; margin-bottom: 8px; }
+.pm #consentimiento label.check { padding: .25rem 0; background: transparent; align-items: flex-start; font-weight: 500; }
+.pm #consentimiento label.check input[type="checkbox"] { margin-top: .15rem; }
+.pm .paso label.check:active { background: var(--tarjeta-suave); }
+.pm .paso label.check input[type="checkbox"], .pm #consentimiento label.check input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 51px; height: 31px; margin: 0; padding: 0;
+  border: 0; border-radius: 999px; background: var(--pista); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .06);
+  transition: background-color .25s var(--pm-curva);
+}
+.pm .paso label.check input[type="checkbox"]::before, .pm #consentimiento label.check input[type="checkbox"]::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16); transition: transform .32s var(--pm-muelle);
+}
+.pm .paso label.check input[type="checkbox"]:checked, .pm #consentimiento label.check input[type="checkbox"]:checked { background: var(--acento-cta); box-shadow: none; }
+.pm .paso label.check input[type="checkbox"]:checked::before, .pm #consentimiento label.check input[type="checkbox"]:checked::before { transform: translateX(20px); }
+.pm .paso label.check input:focus-visible, .pm #consentimiento label.check input:focus-visible { outline: 2px solid var(--acento-fuerte); outline-offset: 3px; }
+.pm .paso label.check input[type="radio"] {
+  -webkit-appearance: none; appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--gris-claro); transition: box-shadow .2s var(--pm-curva), background-color .2s var(--pm-curva);
+}
+.pm .paso label.check input[type="radio"]:checked {
+  box-shadow: none; animation: pm-pop .4s var(--pm-muelle);
+  background: var(--acento-cta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 15px no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+  .pm .paso label.check input[type="checkbox"], .pm #consentimiento label.check input[type="checkbox"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+}
+/* Excepciones: la casilla de «He revisado…» va dentro de su aviso; las comidas del día llevan el interruptor a la izquierda y la hora a la derecha. */
+.pm .paso #revision-precargado label.check { background: transparent; padding-inline: 0; border: 0; margin-bottom: 0; }
+.pm .paso .franja-card {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 8px; padding: .55rem .75rem .55rem 1rem;
+  border: 0; border-radius: 16px; background: var(--tarjeta); box-shadow: var(--pm-sombra-1);
+}
+.pm .paso .franja-card .cabecera { flex: 1; min-width: 0; margin: 0; }
+.pm .paso .franja-card label.check { flex-direction: row; justify-content: flex-start; padding: 0; min-height: 44px; margin: 0; background: transparent; border: 0; border-radius: 0; font-weight: 600; }
+.pm .paso .franja-card input[type="time"] { width: auto; flex: none; min-height: 42px; background-color: var(--tarjeta-suave); box-shadow: none; font-variant-numeric: tabular-nums; }
+
+/* ---------- Casillas de cifras: número grande con su unidad y − / + ---------- */
+.pm .pm-cifra {
+  display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 20px; background: var(--tarjeta); box-shadow: var(--pm-sombra-1);
+  transition: box-shadow .22s var(--pm-curva);
+}
+.pm .pm-cifra:focus-within { box-shadow: 0 0 0 2px var(--pm-anillo), var(--pm-sombra-2); }
+.pm .pm-cifra.pm-invalido { box-shadow: 0 0 0 2px var(--peligro), var(--pm-sombra-1); }
+.pm .paso .pm-cifra input, .pm .paso .pm-cifra input:focus {
+  flex: 1 1 0; width: 0; min-width: 0; min-height: 56px; margin: 0; padding: 0 .1rem; border: 0; border-radius: 12px;
+  background: transparent; box-shadow: none !important; outline: none; text-align: right; color: var(--texto);
+  font-size: 2.125rem; line-height: 1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.pm .pm-cifra input::-webkit-outer-spin-button, .pm .pm-cifra input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pm .pm-cifra input::placeholder { color: var(--gris-claro); opacity: .55; font-weight: 500; }
+.pm .pm-unidad { flex: 1 1 0; min-width: 0; padding-left: .35rem; font-size: 1rem; font-weight: 600; color: var(--gris); white-space: nowrap; }
+.pm .pm-cifra button {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px; margin: 0; padding: 0; border: 0; border-radius: 15px;
+  background: var(--tarjeta-suave); color: var(--texto); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pm .pm-cifra button svg { width: 20px; height: 20px; }
+.pm .pm-cifra button:active { transform: scale(.9); background: var(--acento-suave); color: var(--acento-fuerte); }
+.pm .pm-cifra.pm-late input { animation: pm-late .3s var(--pm-muelle); }
+@keyframes pm-late { 40% { transform: scale(1.06); } }
+.pm .paso .fila2 .pm-cifra input { font-size: 1.625rem; min-height: 50px; }
+.pm .paso .fila2 .pm-cifra button { width: 36px; height: 36px; border-radius: 12px; }
+.pm .paso .fila2 .pm-unidad { font-size: .875rem; padding-left: .25rem; }
+.pm #grasa-detalle .fila2, .pm .paso[data-paso="1"] > .tarjeta > .fila2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+/* ---------- Deporte principal: rejilla de tarjetas con icono ---------- */
+.pm .paso .dp-botones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pm .paso .dp-botones .dp-btn {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .7rem; min-height: 100px; padding: .9rem;
+  border: 0; border-radius: 18px; background: var(--tarjeta); color: var(--texto); box-shadow: var(--pm-sombra-1);
+  font-size: .9375rem; line-height: 1.25; font-weight: 650; text-align: left; letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.pm .paso .dp-botones .dp-btn:hover { background: var(--tarjeta); }
+.pm .paso .dp-botones .dp-btn[aria-pressed="true"], .pm .paso .dp-botones .dp-btn[aria-pressed="true"]:hover {
+  background: var(--tarjeta); color: var(--texto); border-color: transparent; box-shadow: inset 0 0 0 2px var(--pm-anillo), var(--pm-sombra-2);
+}
+.pm .paso .dp-botones .dp-btn[aria-pressed="true"] .pm-ico { background: var(--acento-cta); color: #fff; transform: scale(1.04); }
+
+/* ---------- Sesiones y botones del paso 3 ---------- */
+.pm .paso .sesion-card { background: var(--tarjeta); box-shadow: var(--pm-sombra-1); border: 0; border-radius: 18px; }
+.pm .paso .sesion-card :is(input, select):not([type="checkbox"]):not([type="radio"]) { background-color: var(--tarjeta-suave); box-shadow: none; }
+.pm .paso #sesiones .dia-sesiones { border-top-color: var(--pm-linea); }
+.pm .paso #add-sesion, .pm .paso #op-anadir-prueba, .pm .paso #op-anadir-bloque {
+  width: 100%; min-height: 52px; border-radius: 16px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--acento-borde); color: var(--acento-fuerte); font-weight: 650;
+}
+
+/* ---------- Botones de la barra: principal con relieve y flecha; «Atrás» con su chevron ---------- */
+.pm .btn-principal {
+  min-height: 54px; border-radius: 16px; font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em;
+  background-color: var(--acento-cta); background-image: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--pm-cta-abajo) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 22px -12px rgba(11, 130, 121, .9), 0 2px 4px -2px rgba(11, 130, 121, .45);
+}
+.pm .btn-principal:hover { background-color: var(--acento-cta); filter: brightness(1.06); }
+.pm .btn-principal:disabled, .pm .btn-principal[aria-disabled="true"] { background-color: var(--pista); background-image: none; color: var(--gris); box-shadow: none; filter: none; }
+.pm nav.barra { padding: 8px; border-radius: 26px; }
+.pm nav.barra #btn-siguiente { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; }
+.pm nav.barra #btn-siguiente::after {
+  content: ""; width: 18px; height: 18px; background: currentColor; transition: transform .2s var(--pm-curva);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pm nav.barra #btn-siguiente:hover::after { transform: translateX(3px); }
+.pm nav.barra .btn-secundario { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; border-radius: 16px; font-weight: 600; }
+.pm nav.barra #btn-atras::before {
+  content: ""; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---------- Movimiento: el paso desliza según la dirección y sus preguntas entran escalonadas ---------- */
+.pm .paso.activo { animation: pm-paso-adelante .46s var(--pm-curva) both; }
+.pm[data-pm-dir="atras"] .paso.activo { animation-name: pm-paso-atras; }
+@keyframes pm-paso-adelante { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: none; } }
+@keyframes pm-paso-atras { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: none; } }
+.pm .paso.activo > .tarjeta:first-of-type > :nth-child(-n+7) { animation: pm-sube .55s var(--pm-curva) both; }
+.pm .paso.activo > .tarjeta:first-of-type > :nth-child(2) { animation-delay: .04s; }
+.pm .paso.activo > .tarjeta:first-of-type > :nth-child(3) { animation-delay: .08s; }
+.pm .paso.activo > .tarjeta:first-of-type > :nth-child(4) { animation-delay: .12s; }
+.pm .paso.activo > .tarjeta:first-of-type > :nth-child(5) { animation-delay: .16s; }
+.pm .paso.activo > .tarjeta:first-of-type > :nth-child(6) { animation-delay: .2s; }
+.pm .paso.activo > .tarjeta:first-of-type > :nth-child(7) { animation-delay: .24s; }
+@keyframes pm-sube { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .pm .env { transition: none; }
+  .pm .paso.activo, .pm .paso.activo > .tarjeta > *, .pm .progreso .punto::after, .pm .pm-op, .pm .pm-marca, .pm .pm-cifra input { animation: none !important; transition: none !important; }
+}
+@media print { .pm .pm-cifra button { display: none; } .pm .env { opacity: 1 !important; } }
+
+/* ---------- C. Entrada: bienvenida con la marca, resumen en tres garantías y el permiso como interruptor ---------- */
+.pm-bienvenida { display: none; }
+.pm body.sin-consentimiento header.top h1 { display: none; } /* la marca pasa a la bienvenida, grande */
+.pm body.sin-consentimiento header.top { padding-bottom: 0; }
+.pm #consentimiento .pm-bienvenida { display: block; margin: .6rem 0 1.5rem; animation: pm-sube .6s var(--pm-curva) both; }
+.pm .pm-ante { margin: 0 0 .35rem; font-size: .875rem; line-height: 1.3; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--acento-fuerte); }
+.pm .pm-lema { margin: 0; font-size: 1.0625rem; line-height: 1.4; color: var(--gris); text-wrap: balance; }
+/* La tarjeta blanca se quita (como en los pasos): título grande, y cada pieza se apoya sola sobre el fondo. */
+.pm #consentimiento > .tarjeta { background: transparent; box-shadow: none; border: 0; border-radius: 0; padding: 0; margin: 0 0 2rem; }
+.pm #consentimiento h2 { margin: 0 0 1.25rem; font-size: 1.875rem; line-height: 1.1; font-weight: 750; letter-spacing: -0.03em; text-wrap: balance; }
+.pm #consentimiento .resumen-consentimiento {
+  margin: 0 0 1rem; padding: 1rem 1.1rem; border: 0; border-radius: 18px; background: var(--tarjeta); box-shadow: var(--pm-sombra-1);
+  font-size: .9375rem; line-height: 1.5; color: var(--texto);
+}
+.pm #consentimiento .pm-garantias { display: grid; gap: .6rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.pm #consentimiento .pm-garantias li {
+  display: flex; align-items: center; gap: .75rem; font-size: .9375rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.005em;
+}
+.pm #consentimiento .pm-garantias li::before {
+  content: ""; flex: none; width: 36px; height: 36px; border-radius: 12px; background-color: var(--pm-icono-fondo);
+  background-position: center; background-repeat: no-repeat; background-size: 20px;
+}
+.pm #consentimiento .g-guardado::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B8279' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2.5'/%3E%3Cpath d='M8 11V8a4 4 0 018 0v3'/%3E%3C/svg%3E"); }
+.pm #consentimiento .g-uso::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B8279' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z'/%3E%3Cpath d='M9 12l2.2 2.2L15.5 10'/%3E%3C/svg%3E"); }
+.pm #consentimiento .g-retiro::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B8279' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 108-8'/%3E%3Cpath d='M4 5v5h5'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) {
+  .pm #consentimiento .g-guardado::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232FC4B7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2.5'/%3E%3Cpath d='M8 11V8a4 4 0 018 0v3'/%3E%3C/svg%3E"); }
+  .pm #consentimiento .g-uso::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232FC4B7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z'/%3E%3Cpath d='M9 12l2.2 2.2L15.5 10'/%3E%3C/svg%3E"); }
+  .pm #consentimiento .g-retiro::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232FC4B7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 108-8'/%3E%3Cpath d='M4 5v5h5'/%3E%3C/svg%3E"); }
+}
+.pm #consentimiento details.texto-legal { margin: 0 0 1rem; }
+.pm #consentimiento details.texto-legal > summary { min-height: 44px; display: flex; align-items: center; font-size: .9375rem; font-weight: 600; color: var(--acento-fuerte); }
+.pm #consentimiento details.texto-legal > p { font-size: .875rem; line-height: 1.55; color: var(--gris); }
+/* El permiso es una fila de ajustes con su interruptor. */
+.pm #consentimiento label.check {
+  margin: 0; padding: 1rem 1.1rem; border-radius: 18px; background: var(--tarjeta); box-shadow: var(--pm-sombra-1);
+  font-size: .9375rem; line-height: 1.45; font-weight: 550; align-items: center;
+}
+.pm #consentimiento label.check:has(input:checked) { box-shadow: inset 0 0 0 2px var(--pm-anillo), var(--pm-sombra-2); }
+.pm #consentimiento label.check input[type="checkbox"] { margin-top: 0; }
+.pm #consentimiento .btn-principal { width: 100%; margin-top: 1rem !important; }
+@media (prefers-reduced-motion: reduce) { .pm #consentimiento .pm-bienvenida { animation: none; } }
+
+/* ---------- D. Hoy: la próxima comida es la protagonista; las cifras del día, en anillos ---------- */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+.pm #hoy-ahora { background: transparent; box-shadow: none; border: 0; border-radius: 0; padding: 0; margin-bottom: 1.25rem; }
+.pm #hoy-ahora .hoy-fecha { margin: 0 0 .75rem; }
+.pm #hoy-ahora .hoy-bloque { border: 0; border-radius: 22px; background: var(--tarjeta); box-shadow: var(--pm-sombra-1); }
+/* La tarjeta de lo que toca comer: turquesa con profundidad, plato grande, tres acciones blancas y «Ya he comido» como remate. */
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) {
+  position: relative; overflow: hidden; padding: 1.35rem 1.15rem 1.15rem; color: #fff;
+  background-color: #0B8279; background-image: radial-gradient(90% 70% at 100% 0%, rgba(255, 255, 255, .09), transparent 60%), linear-gradient(160deg, #0B8279 0%, #09706A 45%, #075A53 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 22px 40px -22px rgba(7, 90, 83, .85), 0 2px 6px rgba(7, 90, 83, .25);
+}
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) h3 { margin: 0 0 .6rem; color: #fff; font-size: .8125rem; opacity: .96; }
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) .hoy-plato { margin-bottom: 1.25rem; font-size: 1.75rem; line-height: 1.12; letter-spacing: -0.03em; color: #fff; }
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) .hoy-plato-menu { font-size: 1.3rem; line-height: 1.2; }
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) .hoy-accion { background: rgba(255, 255, 255, .96); color: #075A53; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .45); transition: transform .14s var(--pm-curva); }
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) .hoy-accion:active { transform: scale(.96); }
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) .hoy-hecha {
+  min-height: 54px; margin-top: .75rem; border-radius: 16px; background: #fff; color: #075A53; font-size: 1.0625rem; letter-spacing: -0.01em;
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .55); transition: transform .14s var(--pm-curva);
+}
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) .hoy-hecha:hover { background: #F3FBFA; }
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) .hoy-hecha:active { transform: scale(.975); }
+.pm #hoy-ahora .hoy-toca:has(.hoy-acciones) :is(.hoy-accion, .hoy-hecha):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pm #hoy-ahora .hoy-toca:not(:has(.hoy-acciones)) { background: var(--acento-suave); }
+
+/* «Tus números de hoy»: cuatro anillos. Las kcal (con las comidas hechas) arriba y grandes; proteína, hidratos y grasas debajo, cada
+   uno con su parte de las kcal del plan. Son cifras del PLAN, no de lo comido. El anillo se llena al abrir el bloque. */
+.pm details.hoy-mas[data-mas="numeros"] .casillas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem .5rem; margin: .6rem 0 1rem; }
+.pm .casillas .casilla[style*="--p"] { position: relative; align-items: center; gap: .5rem; padding: 0; background: transparent; text-align: center; }
+.pm .casillas .casilla[style*="--p"]::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: 84px; height: 84px; margin-left: -42px; border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--acento) 0, var(--acento-cta) calc(var(--p) * 1%), var(--pista) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+}
+.pm .casillas .casilla[style*="--p"] .n { display: grid; place-items: center; width: 84px; height: 84px; font-size: 1.0625rem; font-weight: 750; letter-spacing: -0.02em; }
+.pm .casillas .casilla[style*="--p"] .l { max-width: 100%; font-size: .8125rem; line-height: 1.3; }
+.pm .casillas .casilla[style*="--p"]:first-child { grid-column: 1 / -1; }
+.pm .casillas .casilla[style*="--p"]:first-child::before { width: 132px; height: 132px; margin-left: -66px; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px)); mask: radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px)); }
+.pm .casillas .casilla[style*="--p"]:first-child .n { width: 132px; height: 132px; font-size: 2.5rem; font-weight: 750; letter-spacing: -0.04em; }
+.pm .casillas .casilla:first-child .l { font-size: .875rem; }
+.pm details.hoy-mas.pm-anima .casillas .casilla[style*="--p"]::before { animation: pm-anillo 1.1s var(--pm-curva) both; }
+@keyframes pm-anillo { from { --p: 0; } }
+@media (prefers-reduced-motion: reduce) { .pm details.hoy-mas.pm-anima .casillas .casilla::before { animation: none !important; } }
+
+/* ---------- E. Semana: control segmentado con pulgar que desliza y hoja del detalle que se baja con el dedo ---------- */
+.pm .pm-seg { isolation: isolate; }
+.pm .pm-seg > .pm-pulgar {
+  position: absolute; top: 0; left: 0; z-index: 0; border-radius: 10px; background: var(--tarjeta); pointer-events: none;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .1), 0 3px 8px -2px rgba(16, 24, 40, .14);
+  transition: transform .36s var(--pm-muelle), width .36s var(--pm-curva), height .2s var(--pm-curva);
+}
+.pm .pm-seg > .pm-pulgar[hidden] { display: none; }
+.pm .pm-seg > button { position: relative; z-index: 1; transition: color .2s var(--pm-curva); }
+.pm .pm-seg > button[aria-pressed="true"] { background: transparent; box-shadow: none; }
+.pm .pm-seg > button:active { transform: scale(.97); }
+@media (prefers-color-scheme: dark) { .pm .pm-seg > .pm-pulgar { background: #3A404C; box-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 3px 8px -2px rgba(0, 0, 0, .45); } }
+@media (prefers-reduced-motion: reduce) { .pm .pm-seg > .pm-pulgar, .pm .pm-seg > button { transition: none; } }
+/* Hoja: el fondo se aclara a medida que se baja (si el navegador deja heredar la variable al ::backdrop). */
+.pm dialog#detalle-comida[open]::backdrop { background: rgba(15, 18, 25, calc(.42 * var(--pm-hoja-op, 1))); }
+@media (prefers-color-scheme: dark) { .pm dialog#detalle-comida[open]::backdrop { background: rgba(0, 0, 0, calc(.62 * var(--pm-hoja-op, 1))); } }
+.pm dialog#detalle-comida.pm-arrastrando { will-change: transform; overscroll-behavior: contain; }
+.pm dialog#detalle-comida .dc-cab { touch-action: none; }
+
+/* #376: la hora de un entreno (Hoy y Semana): hora, «Solo este día» / «Todas las semanas», botón, y lo que cambió con Deshacer. */
+.hora-fila { display: grid; gap: 0.4rem; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed var(--borde); }
+.hora-fila .hora-etq { font-size: 0.82rem; font-weight: 600; color: var(--gris); }
+.hora-fila .hora-sel { min-height: 44px; padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--borde); font-size: 1rem; width: 100%; max-width: 100%; }
+.hora-fila .hora-alcance { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; column-gap: 1rem; }
+.hora-fila .hora-alcance .check { min-height: 44px; padding: 0.2rem 0; font-size: 0.9rem; }
+.hora-fila .hora-cambiar { width: 100%; min-height: 44px; }
+.hora-resumen .hora-lineas { margin: 0.3rem 0 0.5rem; padding-left: 1.1rem; font-size: 0.88rem; overflow-wrap: anywhere; }
+.hora-resumen .hora-lineas li { margin: 0.2rem 0; }
+.hora-resumen:focus { outline: 2px solid var(--verde); outline-offset: 2px; }
+.hora-pregunta .hoy-acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.hora-pregunta .hoy-acciones button { min-height: 44px; flex: 1 1 8rem; }
+.hora-aviso { overflow-wrap: anywhere; }
+@media print { .hora-fila, .hora-resumen-slot { display: none; } }
+
+/* #375 parte 1: calendario del mes (web/mes.js). Rejilla de 7 columnas sin desborde a 375 px; cada marca lleva icono y texto, nunca solo color. */
+#cal-mes { margin-left: -16px; margin-right: -16px; padding: 0.6rem 2px; border-radius: 0; border-left: 0; border-right: 0; }
+#cal-mes .mes-barra, #cal-mes .mes-filtros, #cal-mes .mes-leyenda, #cal-mes .mes-ficha { padding-left: 14px; padding-right: 14px; }
+.mes-barra { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.mes-titulo { margin: 0; flex: 1; text-align: center; font-size: 1.1rem; }
+.mes-nav { min-width: 44px; min-height: 44px; border: 1px solid var(--borde); border-radius: 10px; background: var(--tarjeta); color: var(--texto); font-size: 1.4rem; line-height: 1; }
+.mes-filtros { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0; }
+.mes-filtro { min-height: 44px; padding: 0.3rem 0.7rem; border: 1px solid var(--borde); border-radius: 999px; background: var(--tarjeta); color: var(--texto); font-size: 0.84rem; font-weight: 600; }
+.mes-filtro[aria-pressed="true"] { background: var(--verde-suave); border-color: var(--verde); color: var(--acento-fuerte); }
+.mes-rejilla { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.mes-rejilla th { font-size: 0.74rem; font-weight: 600; color: var(--gris); padding: 0.2rem 0; text-align: center; }
+.mes-rejilla td { padding: 0; vertical-align: top; }
+.mes-num { font-size: 0.8rem; font-weight: 700; line-height: 1; padding-left: 2px; }
+.mes-num-fuera { display: block; text-align: center; font-size: 0.7rem; color: var(--gris); opacity: 0.45; padding-top: 6px; }
+.mes-ficha { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--borde); }
+.mes-ficha h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+.mes-ficha h3:focus { outline: 2px solid var(--verde); outline-offset: 2px; }
+.mes-ficha h4 { margin: 0.8rem 0 0.3rem; font-size: 0.92rem; }
+.mes-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.mes-fila { display: grid; gap: 0.15rem; padding: 0.5rem 0.6rem; border: 1px solid var(--borde); border-radius: 10px; background: var(--tarjeta); overflow-wrap: anywhere; }
+.mes-estado { justify-self: start; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--gris); }
+.mes-e-hecha .mes-estado, .mes-e-hecho .mes-estado { color: var(--acento-fuerte); }
+.mes-e-sin_apuntar { border-style: dashed; }
+.mes-det { font-size: 0.86rem; color: var(--gris); }
+.mes-botones { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
+.mes-b { flex: 1; min-height: 44px; border: 1px solid var(--borde); border-radius: 10px; background: var(--tarjeta); color: var(--texto); font-weight: 600; }
+.mes-b[aria-pressed="true"] { background: var(--verde-suave); border-color: var(--verde); color: var(--acento-fuerte); }
+.mes-vacio, .mes-nota { margin: 0.3rem 0; font-size: 0.86rem; color: var(--gris); }
+@media (prefers-reduced-motion: no-preference) { .mes-dia, .mes-b, .mes-filtro { transition: background-color .15s ease, border-color .15s ease; } }
+@media print { #cal-modo, #cal-mes { display: none; } }
+
+
+/* #376: mover una sesión de día y de hora a la vez: la fila se parte en líneas en lugar de desbordar a 320 y 375 px */
+.sesion-mover { flex-wrap: wrap; }
+.sesion-mover > span { flex: 1 1 100%; }
+.sesion-mover > label { flex: 1 1 auto; }
+
+/* #375 parte 2: semanas propuestas. Borde discontinuo grueso en el color de acento y la letra P (no solo color); en la ficha, un recuadro con borde igual. */
+.mes-propuesta { margin: 0.2rem 0 0.6rem; padding: 0.6rem 0.7rem; border: 2px dashed var(--acento-fuerte); border-radius: 12px; }
+.mes-prop-texto { margin: 0 0 0.4rem; font-size: 0.88rem; }
+.mes-botones-prop { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; }
+.mes-botones-prop .mes-b { flex: 1 1 9rem; }
+.mes-e-propuesta { border-style: dashed; }
+.mes-aviso { margin: 0.6rem 0 0; padding: 0.6rem 0.7rem; border: 1px solid var(--verde); border-radius: 10px; background: var(--verde-suave); font-size: 0.9rem; }
+.mes-aviso[hidden] { display: none; }
+.mes-aviso .mes-b { margin-top: 0.4rem; width: 100%; }
+
+/* Vista previa del lector de entrenos (web/importar.js; privada, sin enlazar). Filas de 44 px, sin desborde a 320 px. */
+.imp { max-width: 40rem; }
+.imp h3 { margin: 0 0 0.4rem; }
+.imp h3:focus, .imp-estado-lectura:focus { outline: 2px solid var(--verde); outline-offset: 2px; }
+.imp-ayuda, .imp-vacio, .imp-det { font-size: 0.86rem; color: var(--gris); margin: 0.3rem 0; }
+.imp-elegir { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--borde); border-radius: 10px; background: var(--tarjeta); color: var(--texto); font-weight: 600; cursor: pointer; }
+.imp:has(.imp-input:focus-visible) .imp-elegir { outline: 2px solid var(--acento-fuerte, var(--verde)); outline-offset: 2px; }
+.imp-estado-lectura { margin: 0.6rem 0; font-size: 0.9rem; }
+.imp-dia h4 { margin: 0.8rem 0 0.3rem; font-size: 0.92rem; }
+.imp-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.imp-fila { border: 1px solid var(--borde); border-radius: 10px; background: var(--tarjeta); overflow-wrap: anywhere; }
+.imp-e-previsto { border-style: dashed; }
+.imp-incluir { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.4rem 0.6rem; }
+.imp-incluir input { width: 22px; height: 22px; flex: 0 0 auto; }
+.imp-incluir > span:nth-of-type(1) { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.1rem; }
+.imp-estado { flex: 0 0 auto; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--gris); }
+.imp-e-hecho .imp-estado { color: var(--acento-fuerte, var(--verde)); }
+.imp-aviso-fila { display: block; padding: 0 0.6rem 0.4rem; font-size: 0.78rem; color: var(--gris); }
+.imp-incluir .imp-aviso-fila { display: inline; padding: 0; }
+.imp-sub { margin: 1rem 0 0.3rem; font-size: 0.92rem; }
+.imp-duda { margin: 0.5rem 0; padding: 0.5rem 0.6rem; border: 1px solid var(--borde); border-radius: 10px; }
+.imp-duda legend { font-weight: 700; font-size: 0.88rem; padding: 0 0.3rem; }
+.imp-radio { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
+.imp-radio input { width: 22px; height: 22px; flex: 0 0 auto; }
+.imp-descartados { margin: 0.8rem 0; font-size: 0.84rem; color: var(--gris); }
+.imp-descartados summary { min-height: 44px; display: flex; align-items: center; }
+.imp-anadir { display: block; width: 100%; min-height: 48px; margin: 1rem 0; border: 0; border-radius: 12px; background: var(--acento-cta, var(--verde)); color: #fff; font-size: 1rem; font-weight: 700; }
+.imp-anadir[disabled] { opacity: 0.5; }
+
+/* #375: marcas del mes, dibujo 6 (Pablo, 30/11). El color y el signo dicen cómo va el día; el dibujo grande es el plato fuerte y, al lado, el deporte (🏆 si es
+   competición). Nada va solo en color: entero = verde con ✓, a medias = mitad verde, sin apuntar = gris con –, por comer = blanco, propuesta = amarillo con borde
+   discontinuo, fuera = rosa con 🍽️. Casilla de 60 px de alto (44 como mínimo en cualquier caso); a 320 px, 43 de ancho (7 columnas). */
+#cal-mes { --mx-entero: #C5EBE3; --mx-signo: #0B5F56; --mx-nada: #ECECF1; --mx-signo-nada: #4A4D57; --mx-prop: #FFF1CC; --mx-prop-borde: #8F6A00; --mx-fuera: #FFD9CF; --mx-comp: #6A2C9E; --mx-borde: #D3D5DD; }
+@media (prefers-color-scheme: dark) { #cal-mes { --mx-entero: #1E4D46; --mx-signo: #9BE8DD; --mx-nada: #2B2F38; --mx-signo-nada: #C4C9D4; --mx-prop: #4A3B12; --mx-prop-borde: #E0B13A; --mx-fuera: #5A2D24; --mx-comp: #C7A4FF; --mx-borde: #3A3F4B; } }
+#cal-mes { padding-left: 1px; padding-right: 1px; }
+.mes-rejilla { border-spacing: 0 3px; }
+.mes-dia { position: relative; display: flex; flex-direction: column; align-items: stretch; width: 100%; min-height: 60px; padding: 3px 1px 2px; border: 1px solid transparent; background-clip: padding-box; border-radius: 10px; background-color: var(--tarjeta); color: var(--texto); text-align: left; overflow: hidden; }
+/* El aro de la casilla es un pseudo-elemento (no gasta ancho: así caben 7 casillas de 43 px o más a 320 px y queda un hueco de 2 px entre ellas). */
+.mes-dia::before { content: ""; position: absolute; inset: 0; border: 1px solid var(--mx-borde); border-radius: 9px; pointer-events: none; }
+.mes-num { font-size: 0.8rem; font-weight: 700; line-height: 1; padding-left: 3px; }
+.mes-signo { position: absolute; top: 2px; right: 4px; font-size: 0.9rem; font-weight: 800; line-height: 1; color: var(--mx-signo); }
+.mes-x-sin_apuntar .mes-signo { color: var(--mx-signo-nada); }
+.mes-chips { margin-top: auto; display: flex; justify-content: center; align-items: flex-end; white-space: nowrap; max-width: 100%; }
+.mes-em { font-size: 18px; line-height: 1.15; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; letter-spacing: -1px; }
+@media (max-width: 359px) { .mes-em { font-size: 16px; } }
+.mes-x-entero { background-color: var(--mx-entero); }
+.mes-x-medias { background-image: linear-gradient(to top, var(--mx-entero) 48%, transparent 48%); }
+.mes-x-sin_apuntar { background-color: var(--mx-nada); }
+.mes-x-fuera { background-color: var(--mx-fuera); }
+.mes-x-propuesta { background-color: var(--mx-prop); }
+.mes-x-entero::before, .mes-x-sin_apuntar::before, .mes-x-fuera::before { border-color: transparent; }
+.mes-x-propuesta::before { border: 2px dashed var(--mx-prop-borde); }
+.mes-dia.mes-sindieta { background-color: transparent; color: var(--gris); }
+.mes-dia.mes-sindieta::before { border-style: dashed; }
+.mes-dia.mes-s-hoy::before { border: 2.5px solid var(--acento-fuerte); }
+.mes-dia.mes-comp::before { border: 2.5px solid var(--mx-comp); }
+.mes-dia.mes-comp.mes-s-hoy::after { content: ""; position: absolute; inset: 3px; border: 2px solid var(--acento-fuerte); border-radius: 7px; pointer-events: none; }
+.mes-dia.mes-sel { outline: 3px solid var(--acento-fuerte); outline-offset: 0; z-index: 1; }
+.mes-gris { filter: grayscale(1); opacity: 0.4; }
+.mes-tachado { position: relative; filter: grayscale(1); opacity: 0.6; }
+.mes-tachado::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--texto); transform: rotate(-35deg); }
+.mes-reserva { display: block; height: 0; } /* alto de las filas que le faltan al mes hasta 6 (lo pone mes.js): la ficha del día no salta al cambiar de mes */
+.mes-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin: 0.6rem 0; font-size: 0.82rem; color: var(--texto); }
+.mes-ley { display: inline-flex; align-items: center; gap: 0.3rem; }
+.mes-sw { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--mx-borde); border-radius: 7px; background-color: var(--tarjeta); font-size: 0.8rem; font-weight: 800; line-height: 1; color: var(--mx-signo); }
+.mes-sw.mes-x-entero { background-color: var(--mx-entero); border-color: transparent; }
+.mes-sw.mes-x-medias { background-image: linear-gradient(to top, var(--mx-entero) 48%, transparent 48%); }
+.mes-sw.mes-x-sin_apuntar { background-color: var(--mx-nada); border-color: transparent; color: var(--mx-signo-nada); }
+.mes-sw.mes-x-fuera { background-color: var(--mx-fuera); border-color: transparent; }
+.mes-sw.mes-x-propuesta { background-color: var(--mx-prop); border: 2px dashed var(--mx-prop-borde); }
+.mes-sw.mes-x-sin_dieta { border-style: dashed; }
+.mes-ley .mes-em { font-size: 18px; }
+/* La leyenda reserva el alto de la más larga (todos los estados a la vez) para que, al pasar de un mes a otro, la ficha del día no salte de sitio. */
+.mes-leyenda { align-content: flex-start; min-height: 6.5rem; }
+@media (max-width: 359px) { .mes-leyenda { min-height: 8.3rem; } }
+
+/* #375: la puerta a «Traer mis entrenos» (Perfil y Semana/Mes), de dónde sacar el fichero y lo ya traído con Deshacer. */
+#cal-traer-entrenos { display: block; min-height: 44px; margin: 0.2rem auto 0.4rem; padding: 0.4rem 0.6rem; font-weight: 600; text-align: center; }
+.imp-donde { margin: 0.5rem 0; font-size: 0.88rem; }
+.imp-donde summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--acento-fuerte); }
+.imp-donde p { margin: 0.3rem 0; color: var(--texto); }
+.imp-deshacer { display: block; width: 100%; min-height: 44px; margin: 0.5rem 0; border: 1px solid var(--borde, #D3D5DD); border-radius: 12px; background: transparent; color: var(--texto); font: inherit; font-weight: 600; cursor: pointer; }
+.imp-lotes { list-style: none; margin: 0.3rem 0; padding: 0; }
+.imp-lotes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; min-height: 44px; padding: 0.2rem 0; border-top: 1px solid var(--borde, #D3D5DD); font-size: 0.9rem; }
+#entrenos-lotes .btn-texto { min-height: 44px; }
+
+/* #379: premio del día completo (docs/PREMIO-DEL-DIA.md). Dorado solo para el premio (la competición es morada). Nada va solo en color: el ✓, el aria-label y la llama lo dicen con palabras o formas. */
+#cal-mes { --mx-oro: #9A6B00; --mx-oro-fondo: #FFF4D6; --mx-oro-texto: #5C3F00; }
+@media (prefers-color-scheme: dark) { #cal-mes { --mx-oro: #F0C040; --mx-oro-fondo: #4A3B12; --mx-oro-texto: #FFE9A8; } }
+.mes-rejilla td { position: relative; }
+.mes-dia.mes-oro:not(.mes-comp)::before { border: 2.5px solid var(--mx-oro); }
+.mes-dia.mes-oro.mes-s-hoy:not(.mes-comp)::after { content: ""; position: absolute; inset: 3px; border: 2px solid var(--acento-fuerte); border-radius: 7px; pointer-events: none; }
+.mes-eslabon { position: absolute; left: -5px; top: calc(50% - 3px); width: 9px; height: 6px; border-radius: 2px; background: var(--mx-oro); z-index: 2; pointer-events: none; }
+.mes-llama { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); z-index: 3; padding: 0 6px; border: 1.5px solid var(--mx-oro); border-radius: 999px; background: var(--mx-oro-fondo); color: var(--mx-oro-texto); font-size: 0.7rem; font-weight: 700; line-height: 1.35; white-space: nowrap; pointer-events: none; }
+.mes-coronita { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 3; font-size: 13px; line-height: 1; pointer-events: none; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.mes-contadores { display: flex; gap: 0.5rem; margin: 0.4rem 0 0.5rem; }
+.mes-contadores[hidden] { display: none; }
+.mes-contador { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 0.4rem; align-items: center; padding: 0.4rem 0.6rem; border: 1.5px solid var(--mx-oro); border-radius: 14px; background: var(--mx-oro-fondo); color: var(--mx-oro-texto); line-height: 1.15; }
+.mes-contador-em { grid-row: 1 / 3; font-size: 1.5rem; }
+.mes-contador strong { font-size: 1.15rem; }
+.mes-contador span:last-child { font-size: 0.78rem; }
+
+/* «Hoy»: un aro con hechas/total y una línea; al completar, aro dorado con corona. */
+.hoy-premio { --pr-oro: #9A6B00; --pr-oro-fondo: #FFF8E6; display: flex; align-items: center; gap: 0.9rem; margin-top: 0.6rem; padding: 0.7rem 0.9rem; border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta, transparent); }
+@media (prefers-color-scheme: dark) { .hoy-premio { --pr-oro: #F0C040; --pr-oro-fondo: #3B3014; } }
+.premio-aro-caja { position: relative; flex: 0 0 auto; width: 64px; height: 64px; display: grid; place-items: center; }
+.premio-aro { position: absolute; inset: 0; width: 64px; height: 64px; }
+.premio-aro-pista { fill: none; stroke: var(--borde); stroke-width: 7; }
+.premio-aro-lleno { fill: none; stroke: var(--acento-fuerte); stroke-width: 7; stroke-linecap: round; }
+.premio-cuenta { position: relative; font-weight: 700; font-size: 0.95rem; }
+.premio-corona { position: relative; font-size: 1.6rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.premio-texto { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.premio-texto strong { font-size: 1.05rem; }
+.premio-sub { font-size: 0.88rem; color: var(--gris); }
+.hoy-premio-oro { border: 2.5px solid var(--pr-oro); background: var(--pr-oro-fondo); }
+.hoy-premio-oro .premio-aro-lleno { stroke: url(#premio-oro-grad); }
+.hoy-premio-oro .premio-sub { color: var(--texto); }
+@media (prefers-reduced-motion: no-preference) {
+  .hoy-premio-nuevo .premio-aro-lleno { animation: premio-aro 0.9s ease-out 1; }
+  .hoy-premio-nuevo .premio-corona { animation: premio-corona 0.7s ease-out 0.5s 1 both; }
+  @keyframes premio-aro { from { stroke-dasharray: 0 164; } }
+  @keyframes premio-corona { from { transform: translateY(-8px) scale(0.6); opacity: 0; } }
+}
+
+/* Perfil: tarjeta «Logros» con la racha, el récord, la barra hasta la medalla siguiente y las medallas de racha. */
+.logros-perfil { margin: 0.4rem 0 0.9rem; }
+.logros-cifras { display: flex; gap: 0.6rem; }
+.logros-cifras > div { flex: 1 1 0; display: flex; flex-direction: column; padding: 0.5rem 0.7rem; border: 1px solid var(--borde); border-radius: 12px; }
+.logros-cifras strong { font-size: 1.5rem; line-height: 1.1; }
+.logros-cifras span { font-size: 0.82rem; color: var(--gris); }
+.logros-barra { height: 10px; margin-top: 0.7rem; border-radius: 999px; background: var(--borde); overflow: hidden; }
+.logros-barra span { display: block; height: 100%; border-radius: 999px; background: var(--acento-fuerte); }
+.logros-medallas { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin: 0.5rem 0; padding: 0; }
+.logro-medalla { display: flex; flex-direction: column; align-items: center; padding: 0.4rem 0.2rem; border: 1px solid var(--borde); border-radius: 12px; font-size: 0.78rem; color: var(--gris); text-align: center; }
+.logro-medalla.conseguida { border-color: #9A6B00; color: var(--texto); }
+.logro-medalla strong { font-size: 1.1rem; }
+@media (prefers-color-scheme: dark) { .logro-medalla.conseguida { border-color: #F0C040; } }
+/* Encargo E: carga semanal de entrenos. «¿Cómo te llegan?», tarjeta de aviso y resumen por semanas antes del botón único. */
+.carga-modo { border: 0; margin: 0.8rem 0; padding: 0; min-width: 0; }
+.carga-modo legend { font-weight: 700; padding: 0; margin-bottom: 0.3rem; }
+.carga-modo .check { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+.carga-modo input[type="radio"] { width: 22px; height: 22px; flex: none; }
+.carga-modo select, .carga-modo input[type="time"] { min-height: 44px; max-width: 100%; }
+.carga-tarjeta { border: 2px solid var(--acento-cta, var(--verde)); }
+.carga-estado { margin: 0.4rem 0; }
+.imp-carga { margin: 0.8rem 0 0; }
+.imp-lineas { margin: 0.4rem 0; }
+.carga-calculada { border: 1px solid var(--borde); overflow-wrap: anywhere; }
+.carga-calculada-texto { margin: 0.2rem 0 0.4rem; }
+.compra-semana-sig { margin: 0.8rem 0; overflow-wrap: anywhere; }
+.compra-semana-sig .compra-sec { margin: 0.8rem 0 0.3rem; font-size: 0.85rem; text-transform: uppercase; color: var(--gris); }
+/* Encargo F4: pegar el mensaje del entrenador */
+.imp-pegar { width: 100%; margin-top: 0.5rem; font: inherit; cursor: pointer; }
+.imp-caja { margin: 0.8rem 0; }
+.imp-campo { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 0.3rem 0; padding: 0.6rem 0.7rem; border: 1px solid var(--borde); border-radius: 10px; background: var(--tarjeta); color: var(--texto); font: inherit; font-size: 16px; }
+.imp-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.3rem 0; }
+.imp-chip { min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--acento-borde); border-radius: 22px; background: var(--tarjeta); color: var(--texto); font: inherit; font-size: 0.9rem; }
+.imp-chip[aria-pressed="true"] { background: var(--acento-suave); border-color: var(--acento-fuerte); font-weight: 700; }
+.imp-peg { border: 1px solid var(--borde); border-radius: 12px; background: var(--tarjeta); padding: 0.6rem 0.7rem; overflow-wrap: anywhere; }
+.imp-peg-duda { background: var(--aviso); border-color: var(--aviso-borde); }
+.imp-peg-quitada { opacity: 0.65; }
+.imp-peg-frase { margin: 0 0 0.3rem; padding-left: 0.5rem; border-left: 3px solid var(--acento-borde); font-style: italic; font-size: 0.84rem; color: var(--gris); }
+.imp-peg-titulo { margin: 0; }
+.imp-peg > .imp-det { display: block; }
+.imp-peg-duda .imp-det, .imp-peg-duda .imp-peg-frase { color: var(--texto-aviso); }
+.imp-peg-ok { color: var(--acento-fuerte); font-weight: 700; }
+.imp-peg-ojo { font-size: 0.78rem; font-weight: 700; color: var(--ambar-fuerte); }
+.imp-enlace { display: block; min-height: 44px; padding: 0 0.2rem; border: 0; background: transparent; color: var(--acento-fuerte); font: inherit; font-weight: 600; }
