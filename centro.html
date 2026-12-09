@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<!-- #400, seguridad: qué puede cargar y ejecutar esta página. Solo scripts de la propia app (y la librería de la nube, de su dirección exacta);
+     ningún script escrito dentro del HTML ni atributo onclick/onerror: si un texto de la persona o de un fichero se colara como HTML, no se ejecuta.
+     Al publicar, scripts/acceso-cifrar.mjs añade aquí la huella (sha256) de cada script del paquete cifrado. Si añades un script de fuera o una
+     dirección nueva a la que conectarse, hay que apuntarla aquí; scripts/prueba-seguridad.mjs falla si la página incumple su propia política. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@supabase/ 'sha256-bRLEm+ZAk9Dz1Af0q55m4Xpp3lf+rsw6AfNMjDC5MBs=' 'sha256-5d47y1QMNsMy4FWRfxXmwq0dd9ZIcPVIoixzvxSOsf4=' 'sha256-41iUzVUZ8UkLDjyn8vIthW8yUo9JESm/zpFewxyhYq8=' 'sha256-h5v/DfIK2DNbJIOcZrQns0vF68nX3D7p+IxQDXC+SCg=' 'sha256-At91fzlV86hdEYu+/vfn0JJaxFza2DqsIhgEmPnDyqE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net/npm/@supabase/; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="app-manifest" content="centro.webmanifest">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="iconos/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="iconos/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="iconos/icono-192.png" type="image/png" sizes="192x192">
+<title>Centro de control</title>
+<style>
+  :root {
+    --verde: #2f9e59; --verde-suave: #eaf6ec; --texto: #1c1c1e; --gris: #6b6b70; --borde: #e3e3e6;
+    --fondo: #f7f7f8; --tarjeta: #ffffff; --rojo: #b42318; --rojo-suave: #fdeceb; --radio: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --verde: #4cc27a; --verde-suave: #16301f; --texto: #f2f2f4; --gris: #a1a1a8; --borde: #34343a;
+      --fondo: #121214; --tarjeta: #1c1c1f; --rojo: #ff8a80; --rojo-suave: #3a1d1b; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { font-family: -apple-system, system-ui, "Segoe UI", sans-serif; margin: 0; color: var(--texto); background: var(--fondo); overflow-wrap: anywhere; }
+  .env { max-width: 760px; margin: 0 auto; padding: 1rem 16px 3rem; }
+  h1 { font-size: 1.3rem; margin: 0 0 0.2rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+  .subt { color: var(--gris); font-size: 0.9rem; margin: 0.2rem 0; }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; margin: 0.8rem 0; }
+  .prioritaria { border-color: var(--rojo); background: var(--rojo-suave); }
+  input, select, textarea { font: inherit; font-size: 16px; width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--borde); border-radius: 10px; background: var(--tarjeta); color: var(--texto); }
+  textarea { min-height: 4.5rem; }
+  button { font: inherit; border-radius: 999px; padding: 0.55rem 1.1rem; border: 1px solid var(--verde); background: var(--verde); color: #fff; cursor: pointer; }
+  button.sec { background: transparent; color: var(--verde); }
+  .pestanas { display: flex; gap: 0.5rem; margin: 0.8rem 0; flex-wrap: wrap; }
+  .pestanas button[aria-selected="false"] { background: transparent; color: var(--verde); }
+  .fila { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .fila > * { flex: 1 1 10rem; }
+  input[type="checkbox"] { width: auto; padding: 0; margin: 0 0.35rem 0 0; accent-color: var(--verde); }
+  .cc-marca { width: 1.25rem; height: 1.25rem; }
+  ul { padding-left: 1.2rem; margin: 0.3rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  td, th { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  .tabla { overflow-x: auto; }
+  .persona { cursor: pointer; }
+  .persona:hover { border-color: var(--verde); }
+  .chip { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; background: var(--verde-suave); }
+  .chip.rojo { background: var(--rojo-suave); color: var(--rojo); }
+  code { font-size: 0.85rem; }
+  .chip.gris { background: var(--borde); color: var(--gris); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, tr.persona:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+  /* #400, panel de control: aviso de datos de prueba, tarjetas del resumen y tabla de personas. */
+  .cc-demo { border-color: var(--rojo); background: var(--rojo-suave); }
+  #cc-accesos summary { cursor: pointer; font-weight: 600; }
+  .cc-accesos-lista { margin: 0.6rem 0 0.4rem; padding-left: 1.1rem; }
+  .cc-accesos-lista li { margin: 0.2rem 0; }
+  .cc-h2 { margin: 1.2rem 0 0.2rem; }
+  .cc-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.7rem; margin: 0.8rem 0; }
+  .cc-kpi { display: flex; flex-direction: column; gap: 0.15rem; text-align: left; background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.8rem 0.9rem; min-width: 0; }
+  button.cc-kpi { cursor: pointer; font: inherit; }
+  button.cc-kpi:hover { border-color: var(--verde); }
+  .cc-kpi-t { color: var(--gris); font-size: 0.85rem; }
+  .cc-kpi-v { font-size: 1.7rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .cc-kpi-d { color: var(--gris); font-size: 0.8rem; }
+  .cc-filtros-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; }
+  .cc-tabla-personas tr.persona:hover { background: var(--verde-suave); }
+  .cc-tabla-personas td, .cc-tabla-personas th { padding: 0.5rem 0.5rem; }
+  /* En el móvil cada persona es una tarjeta: la tabla se pliega y cada dato lleva su nombre delante. */
+  @media (max-width: 759px) {
+    .cc-tabla-personas thead { display: none; }
+    .cc-tabla-personas, .cc-tabla-personas tbody, .cc-tabla-personas tr, .cc-tabla-personas td { display: block; width: 100%; }
+    .cc-tabla-personas tr.persona { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.7rem 0.9rem; margin: 0.6rem 0; }
+    .cc-tabla-personas td { border: none; padding: 0.1rem 0; }
+    .cc-tabla-personas td:not(:first-child)::before { content: attr(data-t) ": "; color: var(--gris); font-size: 0.85rem; }
+    .cc-tabla-personas td:empty { display: none; }
+  }
+  /* En el ordenador el centro usa el ancho de la pantalla: más tarjetas por fila y la tabla entera sin desplazarse. */
+  @media screen and (min-width: 1024px) {
+    .env { max-width: 1240px; padding: 1.4rem 32px 3rem; }
+    .cc-kpis { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+    .cc-filtros-panel { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  }
+  /* #215: imprimir la ficha y el plan para la consulta: sin botones, sin alertas ni nota privada, en blanco y negro. */
+  @media print {
+    :root { --texto: #000; --gris: #444; --borde: #bbb; --fondo: #fff; --tarjeta: #fff; }
+    .no-imprimir, button, #cc-aviso, .subt.cabecera { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    .env { max-width: none; padding: 0; }
+    .tarjeta { border: none; padding: 0; margin: 0 0 1rem; break-inside: avoid; }
+    .tabla { overflow: visible; }
+    a { color: inherit; text-decoration: none; }
+    tr { break-inside: avoid; }
+  }
+</style>
+<style id="acceso-estilo">
+/* Pantalla de acceso de la demo publicada (28/11/2026). Va en línea en la cabeza de la página publicada, antes de que llegue
+   nada más, y no depende del CSS de la app (el centro de control no carga premium.css). Guía de estilo de Pablo (07/10):
+   turquesa como único acento, fondo gris muy claro, tarjeta blanca y letra del sistema; acabado de la capa premium. */
+#acceso {
+  --ac-fondo: #F0F0F4; --ac-tarjeta: #FFFFFF; --ac-texto: #15171C; --ac-gris: #666A73; --ac-borde: #E4E5EB; --ac-pista: #F4F5F8;
+  --ac-acento: #10ACA0; --ac-fuerte: #09766E; --ac-anillo: #0B8279; --ac-brillo: rgba(16, 172, 160, .13); --ac-peligro: #A3231A;
+  --ac-sombra: 0 2px 4px rgba(16, 24, 40, .04), 0 18px 40px -14px rgba(16, 24, 40, .22), 0 0 0 1px rgba(16, 24, 40, .035);
+  --ac-curva: cubic-bezier(.22, 1, .36, 1);
+  position: fixed; inset: 0; z-index: 2147483000; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: radial-gradient(120% 55% at 50% -10%, var(--ac-brillo), transparent 65%), var(--ac-fondo);
+  color: var(--ac-texto); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-align: left;
+  transition: opacity .32s var(--ac-curva), visibility 0s .32s;
+}
+@media (prefers-color-scheme: dark) {
+  #acceso {
+    --ac-fondo: #0F1115; --ac-tarjeta: #1A1D23; --ac-texto: #ECEEF2; --ac-gris: #A9AFBB; --ac-borde: #2E333D; --ac-pista: #232730;
+    --ac-acento: #2FC4B7; --ac-fuerte: #62DDD1; --ac-anillo: #2FC4B7; --ac-brillo: rgba(47, 196, 183, .12); --ac-peligro: #FF9C93;
+    --ac-sombra: 0 18px 40px -14px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .07);
+  }
+}
+#acceso *, #acceso *::before, #acceso *::after { box-sizing: border-box; }
+html[data-acceso="listo"] #acceso { opacity: 0; visibility: hidden; pointer-events: none; }
+html[data-acceso]:not([data-acceso="listo"]) { overflow: hidden; scrollbar-gutter: auto; } /* la app reserva el hueco de la barra (cuestionario.html) */
+html[data-acceso]:not([data-acceso="listo"]) body { overflow: hidden; }
+#acceso { color-scheme: light dark; }
+
+.acceso-caja {
+  width: 100%; max-width: 400px; padding: 32px 24px 26px; border-radius: 28px;
+  background: var(--ac-tarjeta); box-shadow: var(--ac-sombra);
+  animation: acceso-entra .5s var(--ac-curva) both;
+}
+@keyframes acceso-entra { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+.acceso-marca {
+  width: 56px; height: 56px; border-radius: 17px; margin: 0 0 22px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z'/%3E%3Cpath d='M5 19l8-8'/%3E%3C/svg%3E") center / 28px no-repeat,
+    linear-gradient(150deg, #19BCAE 0%, #0B8279 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 10px 22px -10px rgba(11, 130, 121, .8);
+}
+.acceso-ante { margin: 0 0 8px; font-size: 14px; line-height: 1.2; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ac-fuerte); }
+.acceso-titulo { margin: 0 0 12px; font-size: 28px; line-height: 1.1; font-weight: 750; letter-spacing: -0.03em; text-wrap: balance; color: var(--ac-texto); }
+.acceso-texto { margin: 0 0 24px; font-size: 16px; line-height: 1.5; color: var(--ac-gris); }
+.acceso-etiqueta { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ac-texto); }
+.acceso-campo {
+  display: block; width: 100%; height: 58px; margin: 0; padding: 0 16px; border: 1px solid var(--ac-borde); border-radius: 16px;
+  background: var(--ac-pista); color: var(--ac-texto); font: 600 21px/1 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .12em; text-align: center; text-transform: uppercase; font-variant-numeric: tabular-nums;
+  -webkit-appearance: none; appearance: none; outline: none;
+  transition: border-color .18s var(--ac-curva), box-shadow .18s var(--ac-curva), background-color .18s var(--ac-curva);
+}
+.acceso-campo::placeholder { color: var(--ac-gris); opacity: .55; letter-spacing: .12em; }
+.acceso-campo:focus { border-color: var(--ac-anillo); background: var(--ac-tarjeta); box-shadow: 0 0 0 4px var(--ac-brillo); }
+.acceso-campo[aria-invalid="true"] { border-color: var(--ac-peligro); }
+.acceso-error { margin: 12px 2px 0; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--ac-peligro); }
+.acceso-boton {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; margin: 20px 0 0;
+  border: 0; border-radius: 16px; cursor: pointer; color: #fff; font-family: inherit; font-size: 17px; line-height: 1; font-weight: 650; letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #13B5A8 0%, #0B8279 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 12px 24px -12px rgba(11, 130, 121, .9);
+  transition: transform .14s var(--ac-curva), filter .18s var(--ac-curva), opacity .18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.acceso-boton:active { transform: scale(.98); filter: brightness(.96); }
+.acceso-boton:focus-visible { outline: 3px solid var(--ac-anillo); outline-offset: 3px; }
+.acceso-boton[disabled] { cursor: progress; opacity: .85; }
+.acceso-boton[disabled]::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: acceso-gira .8s linear infinite; }
+.acceso-pie { margin: 18px 0 0; font-size: 14px; line-height: 1.4; color: var(--ac-gris); text-align: center; }
+
+.acceso-abriendo { display: none; flex-direction: column; align-items: center; gap: 18px; color: var(--ac-gris); font-size: 15px; font-weight: 600; }
+.acceso-abriendo .acceso-marca { margin: 0; animation: acceso-late 1.6s ease-in-out infinite; }
+@keyframes acceso-late { 50% { transform: scale(.94); opacity: .82; } }
+@keyframes acceso-gira { to { transform: rotate(360deg); } }
+
+/* Estados (los pone acceso.js en <html data-acceso>): abriendo con un código ya guardado, pedir el código, o listo. Sin JavaScript,
+   solo el texto y el aviso de <noscript>. */
+html[data-acceso="abriendo"] .acceso-caja { display: none; }
+html[data-acceso="abriendo"] .acceso-abriendo { display: flex; }
+html:not([data-acceso]) .acceso-form, html:not([data-acceso]) .acceso-pie { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #acceso, .acceso-caja, .acceso-abriendo .acceso-marca, .acceso-boton, .acceso-campo { animation: none !important; transition: none !important; }
+}
+/* Acceso de prueba de un mes (29/11/2026): la pantalla de entrada con nombre, correo y móvil, la de fin y la tira de dentro de la app.
+   Va detrás de acceso.css en la cáscara publicada, y solo si acceso/prueba.json está activo. Misma guía de estilo (turquesa, tarjeta
+   blanca, letra del sistema). Los controles miden 48 px o más y la letra de los campos 16 px (iOS no hace zoom al escribir). */
+.pr-tira, .pr-velo {
+  --ac-fondo: #F0F0F4; --ac-tarjeta: #FFFFFF; --ac-texto: #15171C; --ac-gris: #666A73; --ac-borde: #E4E5EB; --ac-pista: #F4F5F8;
+  --ac-acento: #10ACA0; --ac-fuerte: #09766E; --ac-anillo: #0B8279; --ac-brillo: rgba(16, 172, 160, .13); --ac-peligro: #A3231A;
+  --ac-curva: cubic-bezier(.22, 1, .36, 1);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-align: left; color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  .pr-tira, .pr-velo {
+    --ac-fondo: #0F1115; --ac-tarjeta: #1A1D23; --ac-texto: #ECEEF2; --ac-gris: #A9AFBB; --ac-borde: #2E333D; --ac-pista: #232730;
+    --ac-acento: #2FC4B7; --ac-fuerte: #62DDD1; --ac-anillo: #2FC4B7; --ac-brillo: rgba(47, 196, 183, .12); --ac-peligro: #FF9C93;
+  }
+}
+.pr-tira *, .pr-velo *, .pr-tira *::before, .pr-velo *::before { box-sizing: border-box; }
+
+/* ---------- Pantalla de entrada ---------- */
+#acceso[data-prueba] { justify-content: flex-start; }
+#acceso[data-prueba] .acceso-caja { margin: auto 0; }
+#acceso[data-prueba] .acceso-caja[data-v] { display: none; }
+/* La entrada de prueba, más compacta: el botón tiene que verse sin bajar en un móvil de 812 px de alto. */
+#acceso[data-prueba] { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+#acceso[data-prueba] .acceso-caja[data-v="prueba"] { padding: 20px 20px 12px; }
+#acceso[data-prueba] .acceso-caja[data-v="prueba"] .acceso-marca { width: 44px; height: 44px; border-radius: 14px; margin: 0 0 12px; background-size: 24px, auto; }
+#acceso[data-prueba] .acceso-caja[data-v="prueba"] .acceso-titulo { font-size: 26px; margin: 0 0 8px; }
+#acceso[data-prueba] .acceso-caja[data-v="prueba"] .acceso-texto { margin: 0 0 14px; font-size: 15px; line-height: 1.4; }
+#acceso[data-prueba] .acceso-caja[data-v="prueba"] .acceso-boton { margin-top: 8px; }
+#acceso[data-prueba] .acceso-caja[data-v="prueba"] .pr-campo { margin-bottom: 10px; }
+html[data-vista="prueba"] #acceso[data-prueba] .acceso-caja[data-v="prueba"],
+html[data-vista="codigo"] #acceso[data-prueba] .acceso-caja[data-v="codigo"],
+html[data-vista="espera"] #acceso[data-prueba] .acceso-caja[data-v="espera"],
+html[data-vista="fin"] #acceso[data-prueba] .acceso-caja[data-v="fin"] { display: block; }
+html[data-acceso="abriendo"] #acceso[data-prueba] .acceso-caja[data-v] { display: none; }
+
+.acceso-campo-texto { height: 52px; font: 500 16px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; text-align: left; text-transform: none; }
+.acceso-campo-texto::placeholder { letter-spacing: 0; }
+.pr-campo { margin: 0 0 14px; }
+.pr-campo label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ac-texto); }
+.pr-campo .acceso-campo[aria-invalid="true"] { border-color: var(--ac-peligro); }
+.pr-error { margin: 6px 2px 0; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ac-peligro); }
+.pr-casilla { display: flex; align-items: flex-start; gap: 12px; margin: 4px 0 0; padding: 10px 2px; font-size: 15px; line-height: 1.4; color: var(--ac-texto); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pr-casilla input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--ac-anillo); }
+.pr-casilla input:focus-visible { outline: 3px solid var(--ac-anillo); outline-offset: 2px; }
+.pr-datos { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--ac-gris); }
+.pr-datos summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--ac-fuerte); }
+.pr-datos summary:focus-visible { outline: 3px solid var(--ac-anillo); outline-offset: 2px; border-radius: 8px; }
+.pr-datos p { margin: 0 0 8px; }
+.pr-trampa { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.pr-plazas { margin: 14px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--ac-fuerte); }
+.pr-enlace {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 0 12px;
+  border: 0; background: transparent; color: var(--ac-gris); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pr-enlace:focus-visible { outline: 3px solid var(--ac-anillo); outline-offset: 2px; border-radius: 12px; }
+#pr-fin-opinion[hidden] { display: none; }
+
+/* ---------- Dentro de la app: la tira fina ---------- */
+.pr-tira {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin: 0; padding: 8px 14px calc(8px);
+  padding-top: calc(8px + env(safe-area-inset-top)); background: var(--ac-brillo); color: var(--ac-texto); font-size: 13px; line-height: 1.3;
+  border-bottom: 1px solid var(--ac-borde); background-color: var(--ac-tarjeta);
+  background-image: linear-gradient(var(--ac-brillo), var(--ac-brillo));
+}
+.pr-tira-texto { font-weight: 700; color: var(--ac-fuerte); }
+.pr-tira-pide { flex: 1 1 100%; order: 3; color: var(--ac-texto); }
+.pr-tira-acciones { display: flex; gap: 4px; margin-left: auto; }
+.pr-tira-boton {
+  min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ac-fuerte); font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pr-tira-boton:focus-visible { outline: 3px solid var(--ac-anillo); outline-offset: 1px; }
+.pr-tira-destaca { background: var(--ac-anillo); color: #fff; }
+.pr-tira-suave { color: var(--ac-gris); font-weight: 600; }
+
+/* ---------- Diálogos de dentro (opinión, mis datos) y de la pantalla de fin ---------- */
+.pr-velo {
+  position: fixed; inset: 0; z-index: 2147483100; display: flex; align-items: flex-end; justify-content: center; overflow-y: auto;
+  background: rgba(8, 12, 18, .55); padding: 16px 12px calc(12px + env(safe-area-inset-bottom));
+}
+.pr-hoja {
+  width: 100%; max-width: 440px; margin: auto 0 0; padding: 22px 20px 16px; border-radius: 24px; background: var(--ac-tarjeta); color: var(--ac-texto);
+  box-shadow: 0 18px 40px -14px rgba(16, 24, 40, .45), 0 0 0 1px rgba(16, 24, 40, .06);
+  animation: pr-sube .3s var(--ac-curva) both;
+}
+@keyframes pr-sube { from { opacity: 0; transform: translateY(18px); } }
+.pr-titulo { margin: 0 0 14px; font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -0.02em; }
+.pr-pregunta { display: block; margin: 14px 0 8px; font-size: 15px; font-weight: 650; }
+.pr-texto-largo { margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: var(--ac-gris); }
+.pr-fila { display: flex; gap: 8px; }
+.pr-opcion {
+  flex: 1 1 0; min-height: 48px; border: 1px solid var(--ac-borde); border-radius: 14px; background: var(--ac-pista); color: var(--ac-texto);
+  font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s var(--ac-curva), border-color .15s var(--ac-curva), color .15s var(--ac-curva);
+}
+.pr-opcion[aria-pressed="true"] { background: var(--ac-anillo); border-color: var(--ac-anillo); color: #fff; }
+.pr-opcion:focus-visible { outline: 3px solid var(--ac-anillo); outline-offset: 2px; }
+.pr-area {
+  display: block; width: 100%; min-height: 72px; padding: 12px 14px; border: 1px solid var(--ac-borde); border-radius: 14px; background: var(--ac-pista); color: var(--ac-texto);
+  font: inherit; font-size: 16px; line-height: 1.4; resize: vertical; -webkit-appearance: none; appearance: none; outline: none;
+}
+.pr-area:focus { border-color: var(--ac-anillo); background: var(--ac-tarjeta); box-shadow: 0 0 0 4px var(--ac-brillo); }
+.pr-boton {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin: 16px 0 0; border: 0; border-radius: 16px; color: #fff;
+  font: inherit; font-size: 17px; font-weight: 650; cursor: pointer; background: linear-gradient(180deg, #13B5A8 0%, #0B8279 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 12px 24px -12px rgba(11, 130, 121, .9); -webkit-tap-highlight-color: transparent;
+}
+.pr-boton[disabled] { opacity: .55; cursor: default; }
+.pr-boton:focus-visible { outline: 3px solid var(--ac-anillo); outline-offset: 3px; }
+.pr-peligro { background: linear-gradient(180deg, #C2342A 0%, #A3231A 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 12px 24px -12px rgba(163, 35, 26, .8); }
+.pr-texto {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 6px 0 0; border: 0; background: transparent; color: var(--ac-gris);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pr-texto:focus-visible { outline: 3px solid var(--ac-anillo); outline-offset: 2px; border-radius: 12px; }
+.pr-aviso { margin: 12px 2px 0; font-size: 15px; font-weight: 600; color: var(--ac-peligro); }
+@media (min-width: 560px) { .pr-velo { align-items: center; } .pr-hoja { margin: auto; } }
+@media (prefers-reduced-motion: reduce) { .pr-hoja { animation: none; } .pr-opcion { transition: none; } }
+</style>
+<script>try{if(localStorage.getItem('app-dietas-acceso'))window.__paquetePrevio=fetch('centro.bin?v=6589dd9')}catch(e){}</script>
+<script src="acceso.js?v=6589dd9" data-pagina="centro.html"></script>
+</head>
+<body>
+<div id="acceso" role="main" aria-labelledby="acceso-titulo">
+  <div class="acceso-caja">
+    <div class="acceso-marca" aria-hidden="true"></div>
+    <p class="acceso-ante">Acceso privado</p>
+    <h1 class="acceso-titulo" id="acceso-titulo">Centro de control de Pablo</h1>
+    <p class="acceso-texto">Para entrar necesitas tu código personal.</p>
+    <form class="acceso-form" id="acceso-form" novalidate>
+      <label class="acceso-etiqueta" for="acceso-codigo">Tu código</label>
+      <input class="acceso-campo" id="acceso-codigo" name="codigo" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-describedby="acceso-error">
+      <p class="acceso-error" id="acceso-error" role="alert" hidden></p>
+      <button class="acceso-boton" id="acceso-entrar" type="submit">Entrar</button>
+    </form>
+    <p class="acceso-pie">Solo hay que escribirlo una vez en cada móvil.</p>
+    <noscript><p class="acceso-error">Para usar la app hace falta activar JavaScript en el navegador.</p></noscript>
+  </div>
+  <div class="acceso-abriendo" role="status"><div class="acceso-marca" aria-hidden="true"></div><span>Abriendo el centro de control…</span></div>
+</div>
+</body>
+</html>
