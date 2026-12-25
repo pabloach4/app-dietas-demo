@@ -1,0 +1,55 @@
+/* Pantalla «Entra con tu correo» de la app de tienda (web/entrar-tienda.js; solo dentro de la app). Mismo aspecto que la pantalla de
+   acceso de la web (scripts/acceso/acceso.css): turquesa como único acento, fondo gris muy claro, tarjeta blanca y letra del sistema. */
+#entrar-tienda {
+  --et-fondo: #F0F0F4; --et-tarjeta: #FFFFFF; --et-texto: #15171C; --et-gris: #5F636B; --et-borde: #D5D7DE;
+  --et-acento: #0B8279; --et-acento-texto: #FFFFFF; --et-anillo: #0B8279; --et-peligro: #A3231A;
+  position: fixed; inset: 0; z-index: 2147483000; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--et-fondo); color: var(--et-texto); color-scheme: light dark;
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%; text-align: left;
+}
+@media (prefers-color-scheme: dark) {
+  #entrar-tienda {
+    --et-fondo: #0F1115; --et-tarjeta: #1A1D23; --et-texto: #ECEEF2; --et-gris: #A9AFBB; --et-borde: #3A404B;
+    --et-acento: #2FC4B7; --et-acento-texto: #0B1514; --et-anillo: #62DDD1; --et-peligro: #FF8A80;
+  }
+}
+#entrar-tienda, #entrar-tienda * { box-sizing: border-box; }
+#entrar-tienda .et-tarjeta {
+  width: 100%; max-width: 420px; background: var(--et-tarjeta); border-radius: 20px; padding: 28px 22px;
+  box-shadow: 0 2px 4px rgba(16, 24, 40, .04), 0 18px 40px -14px rgba(16, 24, 40, .22), 0 0 0 1px rgba(16, 24, 40, .035);
+}
+#entrar-tienda .et-marca { margin: 0 0 6px; color: var(--et-acento); font-weight: 700; font-size: .95rem; }
+#entrar-tienda h1 { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.2; outline: none; }
+#entrar-tienda .et-ayuda { margin: 0 0 16px; color: var(--et-gris); }
+#entrar-tienda .et-ayuda strong { color: var(--et-texto); overflow-wrap: anywhere; }
+#entrar-tienda label { display: block; font-weight: 600; margin: 0 0 6px; }
+#entrar-tienda input {
+  box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--et-borde); border-radius: 12px;
+  background: var(--et-tarjeta); color: var(--et-texto); font: inherit; font-size: 1.05rem;
+}
+#entrar-tienda input.et-codigo { letter-spacing: .35em; font-size: 1.4rem; font-variant-numeric: tabular-nums; text-align: center; }
+#entrar-tienda input:focus-visible, #entrar-tienda button:focus-visible, #entrar-tienda a:focus-visible { outline: 3px solid var(--et-anillo); outline-offset: 2px; }
+#entrar-tienda .et-error { margin: 10px 0 0; color: var(--et-peligro); font-weight: 600; }
+#entrar-tienda .et-boton {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 50px; margin-top: 16px;
+  border: 0; border-radius: 14px; background: var(--et-acento); color: var(--et-acento-texto); font: inherit; font-weight: 700;
+  text-decoration: none; cursor: pointer;
+}
+#entrar-tienda .et-boton.et-secundario { background: transparent; color: var(--et-acento); box-shadow: inset 0 0 0 1.5px var(--et-acento); }
+#entrar-tienda .et-boton:disabled { opacity: .6; cursor: progress; }
+/* «Mi cuenta» y borrar la cuenta (Apple 5.1.1(v)): el botón de borrar, en rojo y aparte. */
+#entrar-tienda .et-boton.et-peligro { background: var(--et-peligro); color: #FFFFFF; }
+@media (prefers-color-scheme: dark) { #entrar-tienda .et-boton.et-peligro { color: #1A0B0A; } }
+#entrar-tienda .et-sub { margin: 26px 0 6px; padding-top: 18px; border-top: 1px solid var(--et-borde); font-size: 1.1rem; }
+#entrar-tienda .et-enlace.et-enlace-peligro { color: var(--et-peligro); }
+#entrar-tienda .et-otras { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; }
+#entrar-tienda .et-enlace {
+  min-height: 44px; padding: 8px 4px; border: 0; background: none; color: var(--et-acento); font: inherit; font-weight: 600; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+#entrar-tienda .et-enlace:disabled { color: var(--et-gris); text-decoration: none; cursor: default; }
+@media (prefers-reduced-motion: no-preference) { #entrar-tienda .et-tarjeta { animation: et-entra .28s cubic-bezier(.22, 1, .36, 1); } }
+@keyframes et-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
