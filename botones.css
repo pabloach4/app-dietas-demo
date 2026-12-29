@@ -1,0 +1,28 @@
+/* Un solo botón relleno por pantalla (#677, punto 20; directora, 28/12): en Hoy, «Ya he comido»; en la ficha del plato, «Cocinar
+   paso a paso»; en Semana › Plan, ninguno. El consejo de la primera semana («Enséñamelo», «Entendido») y «Volver al plan» también
+   pasan a contorno, porque comparten pantalla con el principal. Los demás pasan a contorno: los mismos textos, lo mismo al pulsarlos, 44 px de alto como
+   mínimo y el texto en --acento-fuerte, que llega a AA en claro y en oscuro (y en cada estilo). Solo CSS: ningún botón cambia de clase.
+   Segunda tanda (directora, 28/12 noche): en Recetas, «Ver receta» de cada tarjeta; en Compra queda relleno «Compartir compra» (o
+   «Copiar compra pendiente» donde el navegador no sabe compartir) y «Descargar .txt» pasa a contorno; en el diálogo de un entreno, la
+   primera opción («Guardar el cambio», «Añadir»…) y las demás, a contorno.
+   Tercera tanda (lote 22, 29/12): la hoja de «Cambiar receta» («He comido fuera», «Voy a comer fuera», «Me la salto», «Ver cómo
+   quedaría» de cada tarjeta y el «Cancelar» de la vista previa), a contorno; el único relleno es «Sustituir receta». */
+:is(#tarea-preferencias-ir, .hoy-apuntar, .hora-cambiar, #dc-compartir, #dc-cambiar, #dc-cambiar-postre, #dc-dia, #dc-fuera, #dc-repetir, #alt-fuera, #alt-fuera-antes, #alt-saltar, .alt-previsualizar, #alt-descartar, #btn-copiar-semana, #fija-toda, #ps-ensenar, #ps-vale, #dc-volver, .rec-acciones .rec-ver, #btn-compartir-compra ~ #btn-copiar-compra, #btn-descargar-compra, #compra-barata, #dlg-entreno .dle-opciones > button:not(.btn-texto) ~ button:not(.btn-texto)) {
+  min-height: 44px; border: 1.5px solid var(--acento) !important; background: transparent !important; box-shadow: none !important;
+  color: var(--acento-fuerte) !important; filter: none !important;
+}
+:is(#tarea-preferencias-ir, .hoy-apuntar, .hora-cambiar, #dc-compartir, #dc-cambiar, #dc-cambiar-postre, #dc-dia, #dc-fuera, #dc-repetir, #alt-fuera, #alt-fuera-antes, #alt-saltar, .alt-previsualizar, #alt-descartar, #btn-copiar-semana, #fija-toda, #ps-ensenar, #ps-vale, #dc-volver, .rec-acciones .rec-ver, #btn-compartir-compra ~ #btn-copiar-compra, #btn-descargar-compra, #compra-barata, #dlg-entreno .dle-opciones > button:not(.btn-texto) ~ button:not(.btn-texto)):hover {
+  background: var(--acento-suave) !important;
+}
+#dc-dia[aria-expanded="true"], #dc-repetir[aria-expanded="true"] { background: var(--acento-suave) !important; }
+
+/* «Cocinar paso a paso», el principal de la ficha: como «Ya he comido». */
+#dc-cocinar {
+  border: 0; background: var(--acento-cta, var(--acento-fuerte)); color: #fff; font-weight: 650;
+  box-shadow: 0 8px 18px -10px rgba(11, 130, 121, .8);
+}
+#dc-cocinar:hover { background: var(--acento-fuerte); }
+
+/* Las acciones de la ficha, en una fila (se parten en dos si no caben) en vez de tres barras a todo lo ancho. */
+#detalle-comida .dc-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+#detalle-comida .dc-acciones > button { flex: 1 1 auto; width: auto; margin: 0; padding-inline: 1rem; }

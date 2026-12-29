@@ -1,0 +1,34 @@
+/* Movimiento del cuestionario de entrada y de Perfil (#662, 28/12). Las mismas piezas de movimiento.css (sus tres muelles y la entrada
+   corta desde abajo): ni efectos nuevos ni pantallas más lentas que antes. Lo mueve web/movimiento-cuestionario.js. Con «reducir
+   movimiento», la regla general de cuestionario.html apaga todas las transiciones y animaciones de CSS. */
+
+/* Cada pantalla entra desde el lado que toca (premium.css), con el muelle suave. Sus preguntas, escalonadas por orden de lo que se ve, las
+   pone el JS en línea: antes contaban también lo oculto de las otras pantallas y las de más abajo empezaban tarde. Dura menos que antes. */
+.pm .paso.activo { animation-duration: .41s; animation-timing-function: var(--mv-suave); }
+
+/* La barra de avance sigue desde donde estaba (--f0) en vez de vaciarse y volver a llenarse en cada pantalla. */
+@keyframes mv-llena { from { transform: scaleX(var(--f0, 0)); } }
+.pm .progreso .punto.actual::after { animation: mv-llena .61s var(--mv-rapido) both; }
+.pm .progreso .punto.mv-recien::after { animation: mv-llena .41s var(--mv-rapido) both; }
+/* Al montar el plan, el tramo que falta se completa y la flecha de «Ver mi plan» se adelanta mientras se calcula. */
+.pm body.calculando .progreso .punto.actual::after { transform: none; }
+.pm body.calculando nav.barra #btn-siguiente::after { transform: translateX(3px); }
+
+/* Marcar y desmarcar: la marca se llena con el muelle alegre y se vacía con el rápido (como la casilla de la muestra). */
+.pm .pm-opciones:not([data-cols="2"]) .pm-marca { position: relative; }
+.pm .pm-marca::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; scale: 0; transition: scale .3s var(--mv-rapido);
+  background: var(--acento-cta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 15px no-repeat;
+}
+.pm .pm-op[aria-checked="true"] .pm-marca { background: transparent; animation: none; }
+.pm .pm-op[aria-checked="true"] .pm-marca::before { scale: 1; transition: scale .61s var(--mv-alegre); }
+.pm .paso label.check input[type="radio"]:checked { animation: pm-pop .61s var(--mv-alegre); }
+.pm .paso label.check input[type="checkbox"]::before, .pm #consentimiento label.check input[type="checkbox"]::before { transition: transform .32s var(--mv-rapido); }
+
+/* Lo que se despliega: la flecha gira con el muelle rápido; el contenido entra (y sale) desde el JS. */
+:is(.paso, #consentimiento, #panel-perfil) details > summary::after { transition: transform .41s var(--mv-rapido), margin-top .41s var(--mv-rapido); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pm .pm-marca::before, .pm .pm-op[aria-checked="true"] .pm-marca::before { transition: none; }
+  .pm .progreso .punto.actual::after, .pm .progreso .punto.mv-recien::after { animation: none; }
+}

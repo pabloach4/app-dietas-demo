@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<base href="/app-dietas-demo/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- La misma política de contenido que la app (directora, 28/12, del repaso de seguridad): esta página no tenía ninguna. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Página de «no existe» (#677, punto 15). GitHub Pages y Cloudflare Pages la dan para cualquier dirección que no existe, en la
+     carpeta que sea: por eso publicar-demo.sh le pone delante un <base> con la carpeta de la web, para que el icono y el enlace
+     funcionen también en /app-dietas-demo/a/b. Sin scripts y sin nada de fuera; la cabecera «noindex» la pone publicar-demo.sh. -->
+<meta name="theme-color" content="#F0F0F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1115" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="iconos/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="iconos/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<title>Esta página no existe · Nutri a Medida</title>
+<style>
+  :root {
+    --fondo: #F0F0F4; --tarjeta: #FFFFFF; --texto: #15171C; --gris: #5C606A; --boton: #09766E; --boton-hover: #075F58; --anillo: #0B8279;
+    --sombra: 0 2px 4px rgba(16, 24, 40, .04), 0 18px 40px -14px rgba(16, 24, 40, .22), 0 0 0 1px rgba(16, 24, 40, .035);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #0F1115; --tarjeta: #1A1D23; --texto: #ECEEF2; --gris: #A9AFBB; --boton: #2FC4B7; --boton-hover: #62DDD1; --anillo: #62DDD1;
+      --sombra: 0 18px 40px -14px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .07); }
+    .boton { color: #0F1115 !important; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 20px;
+    background: radial-gradient(120% 55% at 50% -10%, rgba(16, 172, 160, .13), transparent 65%), var(--fondo); color: var(--texto);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  }
+  main { width: 100%; max-width: 400px; padding: 32px 24px 28px; border-radius: 28px; background: var(--tarjeta); box-shadow: var(--sombra); text-align: center; }
+  img { display: block; margin: 0 auto 18px; border-radius: 16px; }
+  h1 { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.01em; }
+  p { margin: 0 0 24px; color: var(--gris); }
+  .boton {
+    display: block; padding: 14px 20px; border-radius: 14px; background: var(--boton); color: #FFFFFF; font-weight: 600; text-decoration: none;
+    transition: background-color .15s ease;
+  }
+  .boton:hover { background: var(--boton-hover); }
+  .boton:focus-visible { outline: 3px solid var(--anillo); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="iconos/icono-192.png" alt="" width="64" height="64">
+  <h1>Esta página no existe</h1>
+  <p>Puede que el enlace esté mal copiado o que la página ya no esté. Tu plan sigue en la app.</p>
+  <a class="boton" href="cuestionario.html">Ir a la app</a>
+</main>
+</body>
+</html>

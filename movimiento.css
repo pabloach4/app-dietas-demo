@@ -1,0 +1,48 @@
+/* Movimiento (#662, muestra aprobada por Pablo el 25/12: docs/diseno/muestra-movimiento.html). Solo transform y opacity;
+   tres muelles y no más: suave (sin rebote), rápido (0,15) y alegre (0,3, solo para lo hecho). Lo mueve web/movimiento.js. */
+:root {
+  --mv-suave: linear(0, .081, .242, .411, .56, .68, .772, .84, .889, .924, .948, .965, .976, .984, .989, .993, .995, .997, 1);
+  --mv-rapido: linear(0, .078, .241, .422, .586, .72, .821, .893, .941, .972, .99, 1, 1.005, 1.006, 1.006, 1.005, 1.004, 1.003, 1);
+  --mv-alegre: linear(0, .101, .314, .542, .737, .881, .973, 1.023, 1.043, 1.045, 1.038, 1.028, 1.018, 1.009, 1.004, 1.001, .999, .998, 1);
+}
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+/* Al tocar: se hunde en el momento (pointerdown) y vuelve con el muelle rápido. «scale» no pisa otros transform. */
+.mv-ap { scale: .96; transition: scale .1s ease-out !important; }
+.mv-ap.mv-fuerte { scale: .92; }
+.mv-vuelve { transition: scale .41s var(--mv-rapido) !important; }
+
+/* La pastilla de las pestañas se desliza de una a otra. */
+.mv-p { isolation: isolate; }
+.mv-p > button { position: relative; z-index: 1; }
+.mv-p > button[aria-selected="true"] { background-color: transparent !important; border-color: transparent !important; }
+.mv-pastilla { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; transition: translate .41s var(--mv-rapido); }
+.mv-p.mv-quieta .mv-pastilla { transition: none; }
+
+/* Lo hecho se celebra (salvo con el freno de logros: .sin-celebrar); el aro avanza. */
+@keyframes mv-alegre { from { scale: .9; } }
+.mv-hecho { animation: mv-alegre .61s var(--mv-alegre); }
+.casilla[style*="--p"] { transition: --p .61s var(--mv-rapido); }
+
+/* La ficha crece desde su tarjeta: mientras, la hoja no hace su propia entrada. */
+dialog.mv-crece, dialog.mv-crece::backdrop { animation: none !important; transition: none !important; }
+dialog.mv-tira { transition: none !important; -webkit-user-select: none; user-select: none; }
+@supports (transition-behavior: allow-discrete) {
+  dialog#detalle-comida.mv-vuelve-a:not([open]) {
+    transform: var(--mv-hacia) !important; transform-origin: 0 0; opacity: var(--mv-op, 0) !important;
+    transition: transform .38s var(--mv-suave), opacity .16s linear .04s, overlay .38s allow-discrete, display .38s allow-discrete !important;
+  }
+}
+
+/* Arrastrar en la semana: se levanta, deja su sombra, se ilumina el destino y se asienta. */
+.mover-fantasma { scale: 1.06; box-shadow: var(--sombra-flotante, 0 14px 34px -10px rgba(0, 0, 0, .3)) !important; transition: scale .41s var(--mv-rapido); }
+@starting-style { .mover-fantasma { scale: 1; } }
+.mover-origen { outline: 2px dashed var(--gris, #888); outline-offset: -2px; }
+.mover-destino { background-color: var(--acento-suave) !important; box-shadow: 0 0 0 2px var(--acento) !important; transition: background-color .2s, box-shadow .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-ap, .mv-ap.mv-fuerte, .mover-fantasma { scale: none; }
+  .mv-pastilla { transition: opacity .15s; }
+  .mv-hecho { animation: none; }
+  .casilla[style*="--p"] { transition: none; }
+}

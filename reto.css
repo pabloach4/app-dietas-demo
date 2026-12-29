@@ -1,0 +1,78 @@
+/* «Mi reto de la semana» (#373; web/reto.js). Colores y letra, los de la app (variables de cuestionario.html y premium.css), en claro y en oscuro.
+   Movimiento (#662): solo `transform` y `opacity`; contesta al tocar; un muelle suave para abrir, uno rápido para tocar y el alegre solo para lo hecho.
+   Con «reducir movimiento» la app ya quita todas las animaciones y transiciones; con «No quiero ver números» el número no se anima. */
+.dlg-reto, #hoy-reto {
+  --reto-suave: cubic-bezier(.22, 1, .36, 1); --reto-rapido: cubic-bezier(.3, 1.2, .5, 1); --reto-alegre: cubic-bezier(.34, 1.56, .64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .dlg-reto, #hoy-reto {
+    --reto-suave: linear(0, .084, .25, .422, .572, .692, .782, .849, .896, .929, .952, .968, .979, .986, .991, .994, 1);
+    --reto-rapido: linear(0, .078, .241, .422, .587, .72, .821, .893, .942, .972, .99, 1, 1.005, 1.006, 1.006, 1.005, 1);
+    --reto-alegre: linear(0, .079, .255, .456, .643, .795, .906, .979, 1.022, 1.041, 1.046, 1.042, 1.034, 1.024, 1.016, 1.009, 1);
+  }
+}
+@keyframes reto-hoja { from { transform: translateY(40%); opacity: 0; } }
+@keyframes reto-entra { from { transform: translateY(12px); opacity: 0; } }
+@keyframes reto-late { from { transform: scale(.7); opacity: .3; } }
+dialog.dlg-reto { padding-left: 14px; padding-right: 14px; }
+dialog.dlg-reto[open] { animation: reto-hoja .4s var(--reto-suave); }
+.reto-vista { animation: reto-entra .24s var(--reto-suave); }
+.reto-late { display: inline-block; animation: reto-late .45s var(--reto-alegre); }
+html.sin-numeros .reto-late { animation: none; }
+
+.dlg-reto button, #hoy-reto button { transition: transform .11s var(--reto-rapido); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dlg-reto button:active:not(:disabled), #hoy-reto button:active:not(:disabled) { transform: scale(.96); }
+.dlg-reto .btn-texto, #hoy-reto .btn-texto { min-height: 44px; min-width: 44px; color: var(--acento-fuerte); }
+.dlg-reto p { overflow-wrap: anywhere; }
+.dlg-reto .subt { margin: 0 0 .7rem; }
+#reto-aviso { margin: .3rem 0 0; min-height: 1.3em; }
+#reto-aviso:empty { min-height: 0; margin: 0; }
+
+.reto-lista { display: grid; gap: 8px; margin: 0 0 .8rem; }
+.reto-op {
+  display: flex; align-items: center; justify-content: space-between; gap: .7rem; width: 100%; min-height: 56px; padding: .7rem .9rem; border: 1px solid var(--borde);
+  border-radius: var(--radio-medio, 16px); background: var(--tarjeta-suave); color: var(--texto); font: inherit; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer;
+}
+.reto-op small { display: block; margin-top: .15rem; font-size: .875rem; font-weight: 400; color: var(--gris); }
+.reto-flecha { flex: none; color: var(--gris); font-size: 1.2rem; }
+
+.reto-nombre { margin: 0 0 .3rem; font-size: 1.3rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.reto-cuenta { display: flex; align-items: flex-end; min-height: 2.8rem; margin: 0 0 .6rem; font-size: 1rem; line-height: 1.3; color: var(--texto); } /* la altura del número: al marcar no salta nada */
+.reto-cuenta strong { display: inline-block; margin-right: .1rem; font-size: 2.8rem; font-weight: 800; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.reto-cuenta.lleno strong { color: var(--acento-fuerte); }
+
+/* Los siete días: caben en una fila desde 350 px; por debajo, en dos, para que cada uno mida al menos 44 × 44. */
+.reto-dias { display: grid; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 4px; margin: 0 0 .6rem; }
+@media (max-width: 349px) { .reto-dias { grid-template-columns: repeat(4, minmax(44px, 1fr)); gap: 8px; } }
+.reto-dia {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 44px; min-height: 60px; padding: 0;
+  border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta-suave); color: var(--texto); font: inherit; overflow: hidden; isolation: isolate; cursor: pointer;
+}
+.reto-dia::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 13px; background: var(--acento-cta); opacity: 0; transform: scale(.3); transition: transform .35s var(--reto-alegre), opacity .12s linear; }
+.reto-dia[aria-pressed="true"]::before { opacity: 1; transform: none; }
+.reto-dia[aria-pressed="true"] { color: #fff; border-color: transparent; }
+.reto-dia.es-hoy { box-shadow: inset 0 0 0 2px var(--acento-fuerte); }
+.reto-dia:disabled { background: transparent; color: var(--gris); cursor: default; }
+.reto-letra { font-size: .8rem; font-weight: 600; }
+.reto-num { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.reto-caja { margin: .5rem 0 .9rem; padding: .8rem .8rem .3rem; border-radius: var(--radio-medio, 16px); background: var(--tarjeta-suave); }
+.reto-caja h3:first-child { margin-top: 0; }
+.reto-caja > p { margin: 0 0 .5rem; }
+.reto-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.dlg-reto :is(#reto-mi-nombre, #reto-mensaje, #reto-a-mano) {
+  display: block; width: 100%; min-height: 48px; margin: 0 0 .6rem; padding: .6rem .7rem; border: 1px solid var(--gris-claro); border-radius: 12px; background: var(--tarjeta); color: var(--texto);
+  font: inherit; font-size: max(16px, 1rem); line-height: 1.4; resize: vertical;
+}
+.reto-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: 0 0 .5rem; }
+.reto-check input { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; }
+.reto-otros { margin: 0 0 .6rem; padding: 0; list-style: none; }
+.reto-otros li { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .5rem 0; border-top: 1px solid var(--borde); }
+.reto-otros li:first-child { border-top: 0; }
+.reto-otros li > span { min-width: 0; overflow-wrap: anywhere; }
+.reto-otros small { display: block; font-size: .875rem; color: var(--gris); }
+.reto-quitar { flex: none; }
+
+#hoy-reto > p { margin: 0 0 .5rem; }
+#hoy-reto .btn-secundario { width: 100%; margin: 0 0 .2rem; }
+@media print { #hoy-reto { display: none !important; } }
